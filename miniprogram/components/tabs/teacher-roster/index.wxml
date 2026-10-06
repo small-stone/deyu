@@ -20,7 +20,7 @@
       name="{{item.name}}"
       meta="学号 {{item.studentNo}}"
       score="{{item.score}}"
-      tone="{{item.score < 40 ? 'coral' : (item.score >= 90 ? 'sky' : '')}}"
+      tone="{{item.tone}}"
       data-id="{{item.id}}"
       bind:tap="openScore"
     />

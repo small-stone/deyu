@@ -11,7 +11,7 @@ Component({
     onTap(e) {
       const key = e.currentTarget.dataset.key;
       if (!key || key === this.data.active) return;
-      // In-page tab switch only — never navigate
+      // Tabs stay on the current page. Only detail routes navigate.
       this.triggerEvent('change', { key });
     },
   },

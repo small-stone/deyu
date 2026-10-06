@@ -1,5 +1,5 @@
 const store = require('../../../data/demo-store');
-const { isLowScore, personalBarWidth } = require('../../../utils/score-bar');
+const { gradeOf, personalBarWidth } = require('../../../utils/score-bar');
 
 Component({
   options: {
@@ -10,6 +10,7 @@ Component({
   data: { className: '', stats: [], distribution: [], listMode: 'high', list: [] },
   observers: { active(v) { if (v) this.refresh(); } },
   lifetimes: { attached() { if (this.data.active) this.refresh(); } },
+  pageLifetimes: { show() { if (this.data.active) this.refresh(); } },
   methods: {
     refresh() {
       const board = store.getClassBoard();
@@ -27,7 +28,7 @@ Component({
           ...s,
           rank: i + 1,
           width: personalBarWidth(s.score),
-          low: isLowScore(s.score),
+          tone: gradeOf(s.score).tone,
         })),
       });
     },
@@ -37,7 +38,7 @@ Component({
     openStudent(e) {
       const id = e.currentTarget.dataset.id;
       if (!id) return;
-      wx.navigateTo({ url: `/pages/common/student-detail/index?id=${id}` });
+      wx.navigateTo({ url: `/pages/teacher/score/index?id=${id}` });
     },
   },
 });

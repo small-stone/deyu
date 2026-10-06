@@ -6,7 +6,7 @@
     </view>
   </view>
 
-  <view class="card">
+  <view class="card profile-card">
     <view class="row" bindtap="switchRole">
       <view>
         <view class="name">切换角色</view>

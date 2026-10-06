@@ -2,17 +2,57 @@
   <view class="card empty">未找到该学生</view>
 </view>
 <view class="page no-tab" wx:elif="{{student}}">
-  <view class="card head">
-    <view class="avatar">{{student.name[0]}}</view>
-    <view class="mid">
-      <view class="name">{{student.name}}</view>
-      <view class="meta-t">{{className}} · 学号 {{studentNo}}</view>
+  <view class="head-row">
+    <view class="who">
+      <view class="avatar {{tone}}">{{student.name[0]}}</view>
+      <view class="mid">
+        <view class="name">{{student.name}}</view>
+        <view class="meta-t">{{className}} · 学号 {{studentNo}}</view>
+      </view>
     </view>
-    <view class="score-big {{low ? 'lo' : ''}}">{{score}}</view>
+    <view class="score-col">
+      <view class="score-label">当前分</view>
+      <view class="score-big {{tone}}">{{score}}</view>
+    </view>
+  </view>
+
+  <view class="card comment-block" wx:if="{{showCommentBlock}}">
+    <view class="comment-top">
+      <view class="comment-title">学期评语</view>
+      <view class="comment-sub">本学期德育表现</view>
+    </view>
+    <view class="comment-empty" wx:if="{{isTeacher && !comment}}">
+      根据加减分记录生成一段学期评语，可复制带走。
+    </view>
+    <view class="comment-body" wx:elif="{{comment}}">{{comment}}</view>
+    <view class="btn-row comment-actions" wx:if="{{isTeacher}}">
+      <view class="btn btn-ghost" wx:if="{{comment}}" bindtap="regenerateComment">重新生成</view>
+      <view class="btn btn-primary" wx:if="{{!comment}}" bindtap="generateComment">生成学期评语</view>
+      <view class="btn btn-primary" wx:else bindtap="copyComment">复制</view>
+    </view>
+  </view>
+
+  <view class="seg">
+    <view
+      class="seg-item {{filter === 'all' ? 'on' : ''}}"
+      data-filter="all"
+      bindtap="setFilter"
+    >全部</view>
+    <view
+      class="seg-item {{filter === 'add' ? 'on' : ''}}"
+      data-filter="add"
+      bindtap="setFilter"
+    >加分</view>
+    <view
+      class="seg-item {{filter === 'deduct' ? 'on' : ''}}"
+      data-filter="deduct"
+      bindtap="setFilter"
+    >减分</view>
   </view>
 
   <view class="section-h">
     <view class="section-title">加减分记录</view>
   </view>
   <timeline-list items="{{logs}}" />
+  <view class="empty-hint" wx:if="{{!logs.length}}">暂无{{filterLabel}}记录</view>
 </view>

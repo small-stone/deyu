@@ -50,6 +50,8 @@ Page({
   },
 
   openTimeline() {
-    wx.navigateTo({ url: '/pages/parent/timeline/index' });
+    const child = store.getSelectedChild();
+    if (!child) return;
+    wx.navigateTo({ url: `/pages/common/student-detail/index?id=${child.id}` });
   },
 });

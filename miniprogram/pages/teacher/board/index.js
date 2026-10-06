@@ -1,6 +1,6 @@
 const app = getApp();
 const store = require('../../../data/demo-store');
-const { isLowScore, personalBarWidth } = require('../../../utils/score-bar');
+const { gradeOf, personalBarWidth } = require('../../../utils/score-bar');
 
 Page({
   data: {
@@ -43,7 +43,7 @@ Page({
         ...s,
         rank: i + 1,
         width: personalBarWidth(s.score),
-        low: isLowScore(s.score),
+        tone: gradeOf(s.score).tone,
       })),
     });
   },
@@ -55,6 +55,11 @@ Page({
   openStudent(e) {
     const id = e.currentTarget.dataset.id;
     if (!id) return;
-    wx.navigateTo({ url: `/pages/common/student-detail/index?id=${id}` });
+    // Admin preview stays read-only; teacher board opens score adjust.
+    if (this.data.preview) {
+      wx.navigateTo({ url: `/pages/common/student-detail/index?id=${id}` });
+      return;
+    }
+    wx.navigateTo({ url: `/pages/teacher/score/index?id=${id}` });
   },
 });

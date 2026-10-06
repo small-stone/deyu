@@ -20,7 +20,12 @@ App({
     return this.globalData.currentRole;
   },
 
-  // Keep welcome in the stack so leaving and returning do not restart the app.
+  // Role homes are stack roots (no back button). Secondary pages use navigateTo.
+  openRoot(url) {
+    const full = url.startsWith('/') ? url : `/${url}`;
+    wx.reLaunch({ url: full });
+  },
+
   openPage(url) {
     const route = url.replace(/^\//, '').split('?')[0];
     const pages = getCurrentPages();
@@ -28,10 +33,6 @@ App({
     if (index >= 0) {
       const delta = pages.length - 1 - index;
       if (delta > 0) wx.navigateBack({ delta });
-      return;
-    }
-    if (route === 'pages/welcome/index') {
-      wx.redirectTo({ url });
       return;
     }
     wx.navigateTo({
@@ -42,34 +43,38 @@ App({
 
   enterParent() {
     this.setRole('parent');
-    this.openPage('/pages/parent/main/index');
+    this.openRoot('/pages/parent/main/index');
   },
 
   enterTeacher() {
     this.setRole('teacher');
     const state = store.getState();
+    let setupUrl = '';
     if (state.teacherMode === 'empty' && !state.currentClassId) {
-      this.openPage('/pages/teacher/setup-class/index');
+      setupUrl = '/pages/teacher/setup-class/index';
+    } else if (state.teacherMode === 'empty' && state.currentClassId) {
+      const count = store.getStudentsByClass(state.currentClassId).length;
+      if (count === 0) setupUrl = '/pages/teacher/setup-roster/index';
+    }
+    if (setupUrl) {
+      const pages = getCurrentPages();
+      const current = pages[pages.length - 1];
+      // From the role picker this is a secondary flow and keeps a back button.
+      if (current && current.route === 'pages/welcome/index') this.openPage(setupUrl);
+      else this.openRoot(setupUrl);
       return;
     }
-    if (state.teacherMode === 'empty' && state.currentClassId) {
-      const count = store.getStudentsByClass(state.currentClassId).length;
-      if (count === 0) {
-        this.openPage('/pages/teacher/setup-roster/index');
-        return;
-      }
-    }
-    this.openPage('/pages/teacher/main/index');
+    this.openRoot('/pages/teacher/main/index');
   },
 
   enterAdmin() {
     this.setRole('admin');
-    this.openPage('/pages/admin/main/index');
+    this.openRoot('/pages/admin/main/index');
   },
 
   switchRole() {
     this.clearRole();
-    this.openPage('/pages/welcome/index');
+    this.openRoot('/pages/welcome/index');
   },
 
   resetTeacherEmptyDemo() {

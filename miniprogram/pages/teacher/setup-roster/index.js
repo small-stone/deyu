@@ -21,11 +21,11 @@ Page({
   importDemo() {
     store.seedRosterForCurrentClass();
     wx.showToast({ title: '导入成功', icon: 'success' });
-    setTimeout(() => app.openPage('/pages/teacher/main/index'), 400);
+    setTimeout(() => app.openRoot('/pages/teacher/main/index'), 400);
   },
 
   skip() {
     store.skipRoster();
-    app.openPage('/pages/teacher/main/index');
+    app.openRoot('/pages/teacher/main/index');
   },
 });

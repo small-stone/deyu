@@ -1,8 +1,31 @@
 const store = require('../../../data/demo-store');
+const { gradeOf } = require('../../../utils/score-bar');
 
 function goBack() {
   wx.navigateBack({
-    fail: () => wx.reLaunch({ url: '/pages/teacher/main/index' }),
+    fail: () => wx.reLaunch({ url: '/pages/teacher/main/index?tab=home' }),
+  });
+}
+
+// Show at most one decimal, and keep whole numbers free of a trailing .0.
+function formatPoints(points) {
+  const n = Math.round(Number(points) * 10) / 10;
+  if (!Number.isFinite(n)) return '';
+  return Number.isInteger(n) ? String(n) : n.toFixed(1);
+}
+
+function presetsFor(mode) {
+  const lists = store.getState().scorePresets || { add: [], deduct: [] };
+  const list = mode === 'deduct' ? lists.deduct : lists.add;
+  const sign = mode === 'deduct' ? '-' : '+';
+  return list.map((item) => {
+    const pointText = formatPoints(item.points);
+    return {
+      name: item.name,
+      points: item.points,
+      pointText,
+      label: `${item.name} ${sign}${pointText}`,
+    };
   });
 }
 
@@ -10,10 +33,11 @@ Page({
   data: {
     student: null,
     className: '',
+    tone: '',
     mode: 'add',
-    amount: '3',
+    amount: '',
     reason: '',
-    tags: [],
+    presets: [],
     activeTag: '',
   },
 
@@ -26,14 +50,24 @@ Page({
     this.setData({
       student,
       className: (cls && cls.name) || '',
-      tags: store.getState().reasonTags,
-      reason: '课堂助人为乐，主动帮助同桌整理文具',
-      activeTag: '助人为乐',
+      tone: student ? gradeOf(student.score).tone : '',
+      presets: presetsFor('add'),
+      amount: '',
+      reason: '',
+      activeTag: '',
     });
   },
 
   setMode(e) {
-    this.setData({ mode: e.currentTarget.dataset.mode });
+    const mode = e.currentTarget.dataset.mode;
+    if (!mode || mode === this.data.mode) return;
+    this.setData({
+      mode,
+      presets: presetsFor(mode),
+      activeTag: '',
+      amount: '',
+      reason: '',
+    });
   },
 
   // Allow digits + at most one decimal place (e.g. 1.5)
@@ -57,12 +91,23 @@ Page({
   },
 
   pickTag(e) {
-    const tag = e.currentTarget.dataset.tag;
-    this.setData({ activeTag: tag, reason: tag });
+    const name = e.currentTarget.dataset.name;
+    const points = e.currentTarget.dataset.points;
+    this.setData({
+      activeTag: name,
+      reason: name,
+      amount: formatPoints(points),
+    });
   },
 
   cancel() {
     goBack();
+  },
+
+  openDetail() {
+    const { student } = this.data;
+    if (!student) return;
+    wx.navigateTo({ url: `/pages/common/student-detail/index?id=${student.id}` });
   },
 
   submit() {
@@ -80,7 +125,10 @@ Page({
       return;
     }
     wx.showToast({ title: mode === 'add' ? '加分成功' : '减分成功', icon: 'success' });
-    this.setData({ student: res.student });
+    this.setData({
+      student: res.student,
+      tone: gradeOf(res.student.score).tone,
+    });
     setTimeout(goBack, 500);
   },
 });

@@ -1,5 +1,6 @@
 const app = getApp();
 const store = require('../../../data/demo-store');
+const { gradeOf } = require('../../../utils/score-bar');
 
 Page({
   data: {
@@ -20,7 +21,12 @@ Page({
     if (kw) {
       list = list.filter((s) => s.name.includes(kw) || String(s.studentNo).includes(kw));
     }
-    this.setData({ students: list });
+    this.setData({
+      students: list.map((student) => ({
+        ...student,
+        tone: gradeOf(student.score).tone,
+      })),
+    });
   },
 
   onSearch(e) {

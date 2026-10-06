@@ -1,17 +1,40 @@
 // In-memory demo store seeded from designs/index.html mock copy.
 
+const { gradeOf } = require('../utils/score-bar');
+
 function clone(value) {
   return JSON.parse(JSON.stringify(value));
 }
 
-const DIST_LABELS = ['<0', '0-40', '41-60', '61-80', '81+'];
+const DIST_LABELS = ['极差', '不及格', '及格', '良好', '优秀'];
+const CHART_RANGE = {
+  极差: '(<0)',
+  不及格: '(0-60)',
+  及格: '(60-75)',
+  良好: '(75-90)',
+  优秀: '(>90)',
+};
+const GRADE_SAMPLE = {
+  极差: -1,
+  不及格: 30,
+  及格: 60,
+  良好: 80,
+  优秀: 90,
+};
 
 function bucketLabel(score) {
-  if (score < 0) return '<0';
-  if (score <= 40) return '0-40';
-  if (score <= 60) return '41-60';
-  if (score <= 80) return '61-80';
-  return '81+';
+  return gradeOf(score).label;
+}
+
+function distributionFromCounts(counts) {
+  const max = Math.max(...DIST_LABELS.map((label) => counts[label] || 0), 1);
+  return DIST_LABELS.map((label) => ({
+    label,
+    range: CHART_RANGE[label],
+    count: counts[label] || 0,
+    height: Math.max(8, Math.round(((counts[label] || 0) / max) * 52)),
+    tone: gradeOf(GRADE_SAMPLE[label]).tone,
+  }));
 }
 
 function distributionFromStudents(students) {
@@ -22,13 +45,7 @@ function distributionFromStudents(students) {
   students.forEach((student) => {
     counts[bucketLabel(student.score)] += 1;
   });
-  const max = Math.max(...DIST_LABELS.map((label) => counts[label]), 1);
-  return DIST_LABELS.map((label) => ({
-    label,
-    count: counts[label],
-    height: Math.max(8, Math.round((counts[label] / max) * 52)),
-    low: label === '<0' || label === '0-40',
-  }));
+  return distributionFromCounts(counts);
 }
 
 function applyNon352Stats(seed) {
@@ -74,6 +91,7 @@ function fillSchoolRanks(seed) {
     name: student.name,
     meta: `${classNameOf(seed, student.classId)} · 近 7 日 ${student.recentDelta > 0 ? '+' : ''}${student.recentDelta || 0} 分`,
     score: student.score,
+    tone: gradeOf(student.score).tone,
   }));
   seed.school.classRank = seed.school.classRank.map((row) => {
     const cls = seed.classes.find((item) => item.name === row.name);
@@ -155,13 +173,13 @@ function createSeed() {
         highName: '林晓',
         low: -5,
         lowName: '王小明',
-        distribution: [
-          { label: '<0', count: 1, height: 10, low: true },
-          { label: '0-40', count: 3, height: 16, low: true },
-          { label: '41-60', count: 8, height: 28, low: false },
-          { label: '61-80', count: 19, height: 52, low: false },
-          { label: '81+', count: 11, height: 36, low: false },
-        ],
+        distribution: distributionFromCounts({
+          极差: 1,
+          不及格: 11,
+          及格: 8,
+          良好: 13,
+          优秀: 9,
+        }),
       },
       {
         id: 'c351',
@@ -228,13 +246,13 @@ function createSeed() {
       high: 98,
       low: -8,
       todayChanges: 86,
-      distribution: [
-        { label: '<0', count: 12, height: 10, low: true },
-        { label: '0-40', count: 28, height: 16, low: true },
-        { label: '41-60', count: 134, height: 28, low: false },
-        { label: '61-80', count: 392, height: 56, low: false },
-        { label: '81+', count: 190, height: 38, low: false },
-      ],
+      distribution: distributionFromCounts({
+        极差: 12,
+        不及格: 162,
+        及格: 200,
+        良好: 230,
+        优秀: 152,
+      }),
       classRank: [
         { name: '551', score: 78.6 },
         { name: '351', score: 75.1 },
@@ -258,7 +276,23 @@ function createSeed() {
         { id: 's-wang', name: '王小明', meta: '352 · 近 7 日 -12 分', score: -5 },
       ],
     },
-    reasonTags: ['助人为乐', '值日优秀', '拾金不昧', '迟到', '课堂违纪'],
+    scorePresets: {
+      add: [
+        { name: '月内无迟到早退', points: 2 },
+        { name: '月内跑操全勤', points: 2 },
+        { name: '积极劳动', points: 0.1 },
+        { name: '文明宿舍', points: 1 },
+      ],
+      deduct: [
+        { name: '跑操课间操缺勤', points: 2 },
+        { name: '迟到早退', points: 1 },
+        { name: '旷课', points: 2 },
+        { name: '集体活动缺席', points: 2 },
+        { name: '上课睡觉', points: 1 },
+        { name: '乱扔垃圾', points: 2 },
+        { name: '卫生不合格', points: 1 },
+      ],
+    },
   };
   applyNon352Stats(seed);
   fillSchoolRanks(seed);
@@ -321,6 +355,26 @@ function getLogsForStudent(studentId) {
     .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
 }
 
+function getSemesterComment(studentId) {
+  const student = getStudent(studentId);
+  if (!student) return null;
+  return student.semesterComment || null;
+}
+
+function setSemesterComment(studentId, text, variantIndex) {
+  const student = getStudent(studentId);
+  if (!student) return { ok: false, message: '未找到学生' };
+  if (!text) {
+    student.semesterComment = null;
+    student.semesterCommentVariant = null;
+    return { ok: true, student };
+  }
+  student.semesterComment = String(text);
+  student.semesterCommentVariant =
+    typeof variantIndex === 'number' ? variantIndex : student.semesterCommentVariant || 0;
+  return { ok: true, student };
+}
+
 function bindChild(name, idNumber) {
   const found = state.students.find(
     (s) => s.name === name && (!s.idNumber || s.idNumber === idNumber || idNumber.includes('****'))
@@ -361,13 +415,13 @@ function createClass(name) {
     highName: '-',
     low: 60,
     lowName: '-',
-    distribution: [
-      { label: '<0', count: 0, height: 4, low: true },
-      { label: '0-40', count: 0, height: 4, low: true },
-      { label: '41-60', count: 0, height: 4, low: false },
-      { label: '61-80', count: 0, height: 4, low: false },
-      { label: '81+', count: 0, height: 4, low: false },
-    ],
+    distribution: distributionFromCounts({
+      极差: 0,
+      不及格: 0,
+      及格: 0,
+      良好: 0,
+      优秀: 0,
+    }),
   };
   state.classes.unshift(cls);
   state.currentClassId = id;
@@ -406,10 +460,21 @@ function skipRoster() {
   state.teacherMode = 'ready';
 }
 
+function isPresetReason(reason) {
+  const name = String(reason || '').trim();
+  if (!name) return false;
+  const presets = state.scorePresets || { add: [], deduct: [] };
+  return []
+    .concat(presets.add || [], presets.deduct || [])
+    .some((item) => item.name === name);
+}
+
 function adjustScore(studentId, delta, reason) {
   const student = getStudent(studentId);
   if (!student) return { ok: false, message: '未找到学生' };
-  if (!reason || reason.trim().length < 4) {
+  const text = String(reason || '').trim();
+  // Preset names are valid as written, including 旷课 (2 chars).
+  if (!text || (text.length < 4 && !isPresetReason(text))) {
     return { ok: false, message: '事由至少 4 个字' };
   }
   // Keep one decimal place to avoid float drift
@@ -422,7 +487,7 @@ function adjustScore(studentId, delta, reason) {
     id: `l-${Date.now()}`,
     studentId,
     delta,
-    reason: reason.trim(),
+    reason: text,
     when: '刚刚',
     operatorName: '李老师',
     createdAt,
@@ -442,6 +507,7 @@ function getTeacherHomeStats() {
       id: s.id,
       name: s.name,
       score: s.score,
+      tone: gradeOf(s.score).tone,
       meta: `近 7 日 ${s.recentDelta > 0 ? '+' : ''}${s.recentDelta} 分`,
     }));
   return {
@@ -477,6 +543,8 @@ module.exports = {
   getSelectedChild,
   setSelectedChild,
   getLogsForStudent,
+  getSemesterComment,
+  setSemesterComment,
   bindChild,
   createClass,
   seedRosterForCurrentClass,

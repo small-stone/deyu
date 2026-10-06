@@ -4,7 +4,6 @@
       <view class="nav-title">创建班级</view>
       <view class="sub">李老师 · 班主任</view>
     </view>
-    <view class="avatar">李</view>
   </view>
 
   <view class="card hero">

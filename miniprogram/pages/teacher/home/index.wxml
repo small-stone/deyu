@@ -4,7 +4,6 @@
       <view class="nav-title">{{className}}</view>
       <view class="sub">{{teacherName}} · {{studentCount}} 名学生</view>
     </view>
-    <view class="avatar">李</view>
   </view>
 
   <stat-grid items="{{stats}}" />
@@ -21,7 +20,7 @@
         name="{{item.name}}"
         meta="{{item.meta}}"
         score="{{item.score}}"
-        tone="{{item.score < 40 ? 'coral' : ''}}"
+        tone="{{item.tone}}"
         data-id="{{item.id}}"
         bind:tap="goStudent"
       />
@@ -33,15 +32,15 @@
     <view class="section-title">快捷操作</view>
   </view>
   <view class="action-grid">
-    <view class="act a1" bindtap="goRoster">
-      <view class="ai">册</view>
-      <view class="at">花名册</view>
-      <view class="ad">导入 / 编辑</view>
+    <view class="act a1" bindtap="goBulkOnTime">
+      <view class="ai">到</view>
+      <view class="at">本月未迟到所有学生+2分</view>
+      <view class="ad">一键加分</view>
     </view>
-    <view class="act a2" bindtap="goScore">
-      <view class="ai">±</view>
-      <view class="at">加减分</view>
-      <view class="ad">填写事由</view>
+    <view class="act a2" bindtap="goBulkRun">
+      <view class="ai">操</view>
+      <view class="at">本月所有跑操全勤+2分</view>
+      <view class="ad">一键加分</view>
     </view>
     <view class="act a3" bindtap="goBoard">
       <view class="ai">榜</view>

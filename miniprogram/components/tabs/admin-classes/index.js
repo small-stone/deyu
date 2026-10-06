@@ -9,6 +9,7 @@ Component({
   data: { classes: [] },
   observers: { active(v) { if (v) this.refresh(); } },
   lifetimes: { attached() { if (this.data.active) this.refresh(); } },
+  pageLifetimes: { show() { if (this.data.active) this.refresh(); } },
   methods: {
     refresh() { this.setData({ classes: store.getState().classes }); },
     openClass(e) {

@@ -1,4 +1,5 @@
 const store = require('../../../data/demo-store');
+const { gradeOf } = require('../../../utils/score-bar');
 
 Component({
   options: {
@@ -9,6 +10,7 @@ Component({
   data: { keyword: '', students: [] },
   observers: { active(v) { if (v) this.refresh(); } },
   lifetimes: { attached() { if (this.data.active) this.refresh(); } },
+  pageLifetimes: { show() { if (this.data.active) this.refresh(); } },
   methods: {
     refresh() {
       const cls = store.getCurrentTeacherClass();
@@ -16,7 +18,12 @@ Component({
       let list = store.getStudentsByClass(cls.id).slice().sort((a, b) => b.score - a.score);
       const kw = (this.data.keyword || '').trim();
       if (kw) list = list.filter((s) => s.name.includes(kw) || String(s.studentNo).includes(kw));
-      this.setData({ students: list });
+      this.setData({
+        students: list.map((student) => ({
+          ...student,
+          tone: gradeOf(student.score).tone,
+        })),
+      });
     },
     onSearch(e) {
       this.setData({ keyword: e.detail.value });

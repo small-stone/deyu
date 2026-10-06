@@ -14,12 +14,12 @@ Page({
 
   onLoad(query) {
     app.setRole('parent');
-    const tab = query.tab || 'home';
-    this.switchTab(tab, true);
+    this.switchTab(query.tab || 'home', true);
   },
 
   onShow() {
     app.setRole('parent');
+    if (wx.hideHomeButton) wx.hideHomeButton();
   },
 
   onTabChange(e) {
@@ -31,10 +31,10 @@ Page({
   },
 
   switchTab(key, isLoad) {
-    if (!key) return;
+    if (!key || !TITLES[key]) return;
     if (!isLoad && key === this.data.tab) return;
     const visited = { ...this.data.visited, [key]: true };
     this.setData({ tab: key, visited });
-    wx.setNavigationBarTitle({ title: TITLES[key] || '德育通' });
+    wx.setNavigationBarTitle({ title: TITLES[key] });
   },
 });

@@ -9,6 +9,7 @@ Component({
   data: { school: {}, lowAttention: [], classes: [] },
   observers: { active(v) { if (v) this.refresh(); } },
   lifetimes: { attached() { if (this.data.active) this.refresh(); } },
+  pageLifetimes: { show() { if (this.data.active) this.refresh(); } },
   methods: {
     refresh() {
       const state = store.getState();
@@ -17,6 +18,11 @@ Component({
         lowAttention: state.school.lowAttention,
         classes: state.classes.slice(0, 5),
       });
+    },
+    openStudent(e) {
+      const id = e.currentTarget.dataset.id;
+      if (!id) return;
+      wx.navigateTo({ url: `/pages/common/student-detail/index?id=${id}` });
     },
     openClass(e) {
       const id = e.currentTarget.dataset.id;

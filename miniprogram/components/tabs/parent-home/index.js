@@ -27,6 +27,11 @@ Component({
       if (this.data.active) this.refresh();
     },
   },
+  pageLifetimes: {
+    show() {
+      if (this.data.active) this.refresh();
+    },
+  },
   methods: {
     refresh() {
       const children = store.getParentChildren();
@@ -59,7 +64,9 @@ Component({
       this.refresh();
     },
     openTimeline() {
-      wx.navigateTo({ url: '/pages/parent/timeline/index' });
+      const child = store.getSelectedChild();
+      if (!child) return;
+      wx.navigateTo({ url: `/pages/common/student-detail/index?id=${child.id}` });
     },
   },
 });

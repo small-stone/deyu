@@ -18,6 +18,12 @@ Page({
     });
   },
 
+  openStudent(e) {
+    const id = e.currentTarget.dataset.id;
+    if (!id) return;
+    wx.navigateTo({ url: `/pages/common/student-detail/index?id=${id}` });
+  },
+
   openClass(e) {
     const id = e.currentTarget.dataset.id;
     if (!id) return;

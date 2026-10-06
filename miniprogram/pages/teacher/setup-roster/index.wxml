@@ -4,7 +4,6 @@
       <view class="nav-title">上传花名册</view>
       <view class="sub">班级 {{className}} · 暂无学生</view>
     </view>
-    <view class="avatar">李</view>
   </view>
 
   <view class="card center">

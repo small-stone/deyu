@@ -1,3 +1,49 @@
+page {
+  height: 100%;
+}
+
+.score-page {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.score-page .tags {
+  flex-shrink: 0;
+}
+
+.reason-field {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 0;
+}
+
+.reason-slot {
+  flex: 1;
+  min-height: 160rpx;
+  position: relative;
+  overflow: hidden;
+}
+
+.reason-input {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.score-page .btn-row {
+  flex-shrink: 0;
+  margin-top: 20rpx;
+}
+
 .head {
   display: flex;
   align-items: center;
@@ -21,9 +67,39 @@
   margin-top: 4rpx;
 }
 
+.score-num {
+  font-weight: 700;
+}
+
+.score-num.gold { color: var(--gold); }
+.score-num.violet { color: var(--grade-excellent); }
+.score-num.brand { color: var(--grade-good); }
+.score-num.sky { color: var(--grade-pass); }
+.score-num.coral { color: var(--grade-fail); }
+.score-num.rose { color: var(--grade-poor); }
+
+.detail-link {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  font-weight: 700;
+  color: var(--brand);
+}
+
 .amount {
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.amount.filled {
   font-size: 44rpx;
   font-weight: 700;
+}
+
+.amount-ph,
+.field-ph {
+  font-size: 28rpx;
+  font-weight: 400;
+  color: rgba(27, 46, 42, 0.35);
 }
 
 .amount.add {

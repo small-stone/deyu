@@ -44,6 +44,27 @@ Page({
     wx.redirectTo({ url: '/pages/teacher/roster/index' });
   },
 
+  // Demo-only: toast success without writing score logs.
+  toastBulkAdd() {
+    if (this.data.emptyStudents) {
+      wx.showToast({ title: '请先添加学生', icon: 'none' });
+      return;
+    }
+    const n = this.data.studentCount || 0;
+    wx.showToast({
+      title: `加分成功，共计 ${n} 名学生 +2 分`,
+      icon: 'none',
+    });
+  },
+
+  goBulkOnTime() {
+    this.toastBulkAdd();
+  },
+
+  goBulkRun() {
+    this.toastBulkAdd();
+  },
+
   goScore() {
     if (this.data.emptyStudents) {
       wx.showToast({ title: '请先添加学生', icon: 'none' });

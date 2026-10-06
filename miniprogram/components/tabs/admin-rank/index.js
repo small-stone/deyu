@@ -1,5 +1,5 @@
 const store = require('../../../data/demo-store');
-const { isLowScore, personalBarWidth } = require('../../../utils/score-bar');
+const { gradeOf, isLowScore, personalBarWidth } = require('../../../utils/score-bar');
 
 Component({
   options: {
@@ -13,6 +13,7 @@ Component({
   },
   observers: { active(v) { if (v) this.refresh(); } },
   lifetimes: { attached() { if (this.data.active) this.refresh(); } },
+  pageLifetimes: { show() { if (this.data.active) this.refresh(); } },
   methods: {
     refresh() {
       const school = store.getState().school;
@@ -49,7 +50,7 @@ Component({
           score: r.score,
           rank: i + 1,
           width: personalBarWidth(r.score),
-          low: isLowScore(r.score),
+          tone: gradeOf(r.score).tone,
         }));
         listTitle = this.data.listMode === 'high' ? '个人高分榜' : '低分关注';
       }

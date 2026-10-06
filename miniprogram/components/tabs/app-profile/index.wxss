@@ -1,8 +1,13 @@
+.panel > .card,
+.card.profile-card {
+  padding: 0 28rpx;
+}
+
 .card .row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 28rpx 0;
+  padding: 26rpx 0;
   border-bottom: 1rpx solid rgba(14, 143, 122, 0.08);
 }
 
@@ -26,4 +31,6 @@
   font-size: 36rpx;
 }
 
-.panel{min-height:60vh}
+.panel {
+  min-height: 60vh;
+}

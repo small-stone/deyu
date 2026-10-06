@@ -10,6 +10,22 @@
   position: relative;
 }
 
+.tl-item::before {
+  content: "";
+  position: absolute;
+  left: 30rpx;
+  top: 48rpx;
+  bottom: -48rpx;
+  width: 4rpx;
+  border-radius: 4rpx;
+  background: linear-gradient(180deg, #DDF4EE, rgba(14, 143, 122, 0.16));
+  z-index: 0;
+}
+
+.tl-item:last-child::before {
+  display: none;
+}
+
 .tl-dot {
   width: 64rpx;
   height: 64rpx;
@@ -20,6 +36,9 @@
   font-size: 22rpx;
   font-weight: 700;
   flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 4rpx 16rpx rgba(14, 143, 122, 0.12);
 }
 
 .tl-dot.up {

@@ -1,25 +1,18 @@
 const store = require('../../../data/demo-store');
 
+// Legacy route: redirect to the shared student-detail page.
 Page({
-  data: {
-    child: null,
-    className: '',
-    logs: [],
-  },
-
-  onShow() {
+  onLoad() {
     const child = store.getSelectedChild();
     if (!child) {
       wx.navigateBack({
-        fail: () => wx.reLaunch({ url: '/pages/parent/main/index' }),
+        fail: () => wx.reLaunch({ url: '/pages/parent/main/index?tab=home' }),
       });
       return;
     }
-    const cls = store.getClass(child.classId);
-    this.setData({
-      child,
-      className: (cls && cls.name) || '',
-      logs: store.getLogsForStudent(child.id),
+    wx.redirectTo({
+      url: `/pages/common/student-detail/index?id=${child.id}`,
+      fail: () => wx.reLaunch({ url: `/pages/common/student-detail/index?id=${child.id}` }),
     });
   },
 });

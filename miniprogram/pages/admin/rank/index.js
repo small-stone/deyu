@@ -1,6 +1,6 @@
 const app = getApp();
 const store = require('../../../data/demo-store');
-const { isLowScore, personalBarWidth } = require('../../../utils/score-bar');
+const { gradeOf, isLowScore, personalBarWidth } = require('../../../utils/score-bar');
 
 Page({
   data: {
@@ -53,7 +53,7 @@ Page({
         score: r.score,
         rank: i + 1,
         width: personalBarWidth(r.score),
-        low: isLowScore(r.score),
+        tone: gradeOf(r.score).tone,
       }));
       listTitle = this.data.listMode === 'high' ? '个人高分榜' : '低分关注';
     }

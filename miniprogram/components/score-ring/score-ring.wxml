@@ -1,8 +1,12 @@
 <view class="ring-wrap">
-  <view class="ring-outer">
-    <view class="ring-inner">
-      <text class="n">{{score}}</text>
-      <text class="u">分</text>
-    </view>
+  <canvas
+    type="2d"
+    id="scoreRing"
+    class="ring-canvas"
+  ></canvas>
+  <view class="center">
+    <text class="n">{{displayScore}}</text>
+    <text class="u">分</text>
+    <text class="g">{{grade}}</text>
   </view>
 </view>
