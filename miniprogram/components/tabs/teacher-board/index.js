@@ -24,8 +24,7 @@ Component({
           { k: '最低分', v: cls.low, s: cls.lowName, tone: 'lo' },
         ],
         distribution: cls.distribution || [],
-        list: list.map((s, i) => ({
-          ...s,
+        list: list.map((s, i) => Object.assign({}, s, {
           rank: i + 1,
           width: personalBarWidth(s.score),
           tone: gradeOf(s.score).tone,

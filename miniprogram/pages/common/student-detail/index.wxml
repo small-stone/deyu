@@ -7,12 +7,15 @@
       <view class="avatar {{tone}}">{{student.name[0]}}</view>
       <view class="mid">
         <view class="name">{{student.name}}</view>
-        <view class="meta-t">{{className}} · 学号 {{studentNo}}</view>
+        <view class="meta-t">{{className ? className + ' · ' : ''}}学号 {{studentNo}}</view>
       </view>
     </view>
     <view class="score-col">
       <view class="score-label">当前分</view>
-      <view class="score-big {{tone}}">{{score}}</view>
+      <view class="score-big {{tone}}">
+        <text>{{score}}</text>
+        <text class="score-grade">{{grade}}</text>
+      </view>
     </view>
   </view>
 

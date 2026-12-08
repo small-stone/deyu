@@ -14,7 +14,7 @@ Component({
     child: null,
     className: '',
     termDelta: 0,
-    rank: '#4',
+    rank: '—',
     recent: [],
   },
   observers: {
@@ -35,22 +35,26 @@ Component({
   methods: {
     refresh() {
       const children = store.getParentChildren();
-      const child = store.getSelectedChild() || children[0];
+      const selected = store.getSelectedChild();
+      const child = (selected && children.find((item) => item.id === selected.id)) || children[0];
       if (!child) {
-        this.setData({ children: [], child: null, recent: [] });
+        this.setData({ children: [], selectedId: '', child: null, recent: [] });
         return;
       }
       store.setSelectedChild(child.id);
       const cls = store.getClass(child.classId);
       const logs = store.getLogsForStudent(child.id).slice(0, 3);
-      const termDelta = child.score - 60;
+      const termDelta = Math.round((child.score - 60) * 10) / 10;
+      const rank = cls
+        ? 1 + store.getStudentsByClass(cls.id).filter((student) => student.score > child.score).length
+        : null;
       this.setData({
         children,
         selectedId: child.id,
         child,
         className: (cls && cls.name) || '',
         termDelta: termDelta > 0 ? `+${termDelta}` : `${termDelta}`,
-        rank: child.id === 's-chen1' ? '#4' : '#12',
+        rank: rank === null ? '—' : `#${rank}`,
         recent: logs,
       });
     },
@@ -64,7 +68,7 @@ Component({
       this.refresh();
     },
     openTimeline() {
-      const child = store.getSelectedChild();
+      const { child } = this.data;
       if (!child) return;
       wx.navigateTo({ url: `/pages/common/student-detail/index?id=${child.id}` });
     },

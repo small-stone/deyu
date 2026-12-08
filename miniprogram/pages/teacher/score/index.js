@@ -39,6 +39,7 @@ Page({
     reason: '',
     presets: [],
     activeTag: '',
+    submitted: false,
   },
 
   onLoad(query) {
@@ -56,6 +57,10 @@ Page({
       reason: '',
       activeTag: '',
     });
+  },
+
+  onUnload() {
+    clearTimeout(this.returnTimer);
   },
 
   setMode(e) {
@@ -101,18 +106,18 @@ Page({
   },
 
   cancel() {
-    goBack();
+    if (!this.data.submitted) goBack();
   },
 
   openDetail() {
     const { student } = this.data;
-    if (!student) return;
+    if (!student || this.data.submitted) return;
     wx.navigateTo({ url: `/pages/common/student-detail/index?id=${student.id}` });
   },
 
   submit() {
-    const { student, mode, amount, reason } = this.data;
-    if (!student) return;
+    const { student, mode, amount, reason, submitted } = this.data;
+    if (!student || submitted) return;
     const value = Math.round(Number(amount) * 10) / 10;
     if (!Number.isFinite(value) || value <= 0) {
       wx.showToast({ title: '请输入分值', icon: 'none' });
@@ -126,9 +131,10 @@ Page({
     }
     wx.showToast({ title: mode === 'add' ? '加分成功' : '减分成功', icon: 'success' });
     this.setData({
+      submitted: true,
       student: res.student,
       tone: gradeOf(res.student.score).tone,
     });
-    setTimeout(goBack, 500);
+    this.returnTimer = setTimeout(goBack, 500);
   },
 });

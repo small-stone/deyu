@@ -1,0 +1,13 @@
+<view class="page no-tab">
+  <view class="field">
+    <label class="field-label" for="student-name">姓名</label>
+    <input id="student-name" class="input" value="{{name}}" bindinput="onName" placeholder="请输入学生姓名" />
+  </view>
+
+  <view class="field">
+    <label class="field-label" for="student-number">学号</label>
+    <input id="student-number" class="input" value="{{studentNo}}" bindinput="onStudentNo" placeholder="请输入学生学号" />
+  </view>
+
+  <button class="btn btn-primary" bindtap="submit" disabled="{{submitted}}">保存学生</button>
+</view>

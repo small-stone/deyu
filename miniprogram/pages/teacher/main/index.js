@@ -34,7 +34,8 @@ Page({
   switchTab(key, isLoad) {
     if (!key || !TITLES[key]) return;
     if (!isLoad && key === this.data.tab) return;
-    const visited = { ...this.data.visited, [key]: true };
+    const visited = Object.assign({}, this.data.visited);
+    visited[key] = true;
     this.setData({ tab: key, visited });
     wx.setNavigationBarTitle({ title: TITLES[key] });
   },

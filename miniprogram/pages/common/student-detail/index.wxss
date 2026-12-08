@@ -57,6 +57,12 @@
 .score-big.coral { color: var(--grade-fail); }
 .score-big.rose { color: var(--grade-poor); }
 
+.score-grade {
+  margin-left: 8rpx;
+  font-size: 24rpx;
+  letter-spacing: 0;
+}
+
 .empty {
   padding: 48rpx 32rpx;
   color: rgba(27, 46, 42, 0.55);

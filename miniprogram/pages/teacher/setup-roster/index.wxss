@@ -24,3 +24,7 @@
   color: rgba(27, 46, 42, 0.55);
   line-height: 1.5;
 }
+
+.roster-action {
+  margin-top: 20rpx;
+}

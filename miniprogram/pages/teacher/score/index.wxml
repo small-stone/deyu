@@ -63,6 +63,6 @@
       class="btn {{mode === 'deduct' ? 'btn-deduct' : 'btn-primary'}}"
       style="flex:1.2"
       bindtap="submit"
-    >确认{{mode === 'add' ? '加分' : '减分'}}</view>
+    >{{submitted ? '已提交' : (mode === 'add' ? '确认加分' : '确认减分')}}</view>
   </view>
 </view>

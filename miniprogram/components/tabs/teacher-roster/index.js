@@ -19,8 +19,7 @@ Component({
       const kw = (this.data.keyword || '').trim();
       if (kw) list = list.filter((s) => s.name.includes(kw) || String(s.studentNo).includes(kw));
       this.setData({
-        students: list.map((student) => ({
-          ...student,
+        students: list.map((student) => Object.assign({}, student, {
           tone: gradeOf(student.score).tone,
         })),
       });
@@ -32,8 +31,11 @@ Component({
     },
     importDemo() {
       store.seedRosterForCurrentClass();
-      wx.showToast({ title: '已刷新花名册', icon: 'none' });
+      wx.showToast({ title: '示例花名册已就绪', icon: 'none' });
       this.refresh();
+    },
+    openAddStudent() {
+      wx.navigateTo({ url: '/pages/teacher/add-student/index' });
     },
     openScore(e) {
       const id = e.currentTarget.dataset.id;

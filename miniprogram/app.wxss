@@ -345,7 +345,8 @@ page {
   border-bottom: none;
 }
 
-.score-side .line strong {
+.score-side .line strong,
+.score-side .line .stat-value {
   font-weight: 700;
   font-size: 28rpx;
 }
@@ -527,20 +528,22 @@ page {
   margin-bottom: 8rpx;
 }
 
-.bar-wrap .nm strong {
+.bar-wrap .nm strong,
+.bar-wrap .nm .rank-score {
   font-weight: 700;
 }
 
-.bar-wrap .nm strong.lo {
+.bar-wrap .nm strong.lo,
+.bar-wrap .nm .rank-score.lo {
   color: var(--coral);
 }
 
-.bar-wrap .nm strong.gold { color: var(--gold); }
-.bar-wrap .nm strong.violet { color: var(--grade-excellent); }
-.bar-wrap .nm strong.brand { color: var(--grade-good); }
-.bar-wrap .nm strong.sky { color: var(--grade-pass); }
-.bar-wrap .nm strong.coral { color: var(--grade-fail); }
-.bar-wrap .nm strong.rose { color: var(--grade-poor); }
+.bar-wrap .nm strong.gold, .bar-wrap .nm .rank-score.gold { color: var(--gold); }
+.bar-wrap .nm strong.violet, .bar-wrap .nm .rank-score.violet { color: var(--grade-excellent); }
+.bar-wrap .nm strong.brand, .bar-wrap .nm .rank-score.brand { color: var(--grade-good); }
+.bar-wrap .nm strong.sky, .bar-wrap .nm .rank-score.sky { color: var(--grade-pass); }
+.bar-wrap .nm strong.coral, .bar-wrap .nm .rank-score.coral { color: var(--grade-fail); }
+.bar-wrap .nm strong.rose, .bar-wrap .nm .rank-score.rose { color: var(--grade-poor); }
 
 .bar {
   height: 12rpx;

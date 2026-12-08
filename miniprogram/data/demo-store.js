@@ -48,18 +48,49 @@ function distributionFromStudents(students) {
   return distributionFromCounts(counts);
 }
 
+// Preserve the figures for students represented only in the mock summaries.
+const aggregateScoreTotals = new WeakMap();
+
+function aggregateScoreTotal(aggregate) {
+  if (!aggregateScoreTotals.has(aggregate)) {
+    aggregateScoreTotals.set(aggregate, Math.round(aggregate.avg * aggregate.studentCount * 10));
+  }
+  return aggregateScoreTotals.get(aggregate);
+}
+
+function updateAggregate(aggregate, { count = 0, score = 0, changes = 0, buckets = [] }) {
+  const total = aggregateScoreTotal(aggregate) + Math.round(score * 10);
+  aggregateScoreTotals.set(aggregate, total);
+  aggregate.studentCount += count;
+  aggregate.avg = aggregate.studentCount ? Math.round(total / aggregate.studentCount) / 10 : 60;
+  aggregate.todayChanges += changes;
+
+  const counts = {};
+  aggregate.distribution.forEach(({ label, count: bucketCount }) => { counts[label] = bucketCount; });
+  buckets.forEach(({ label, count: delta }) => { counts[label] += delta; });
+  aggregate.distribution = distributionFromCounts(counts);
+}
+
+function updateClassExtrema(cls, students) {
+  let high = students[0];
+  let low = students[0];
+  students.forEach((student) => {
+    if (student.score > high.score) high = student;
+    if (student.score < low.score) low = student;
+  });
+  cls.high = high ? high.score : 60;
+  cls.highName = high ? high.name : '-';
+  cls.low = low ? low.score : 60;
+  cls.lowName = low ? low.name : '-';
+}
+
 function applyNon352Stats(seed) {
   seed.classes.forEach((cls) => {
     if (cls.id === 'c352') return;
     const roster = seed.students.filter((student) => student.classId === cls.id);
     if (!roster.length) return;
-    const high = roster.slice().sort((a, b) => b.score - a.score)[0];
-    const low = roster.slice().sort((a, b) => a.score - b.score)[0];
     cls.studentCount = roster.length;
-    cls.high = high.score;
-    cls.highName = high.name;
-    cls.low = low.score;
-    cls.lowName = low.name;
+    updateClassExtrema(cls, roster);
     cls.distribution = distributionFromStudents(roster);
   });
 }
@@ -70,8 +101,11 @@ function classNameOf(seed, classId) {
 }
 
 function fillSchoolRanks(seed) {
-  const desc = seed.students.slice().sort((a, b) => b.score - a.score);
-  const asc = seed.students.slice().sort((a, b) => a.score - b.score);
+  const assigned = seed.students.filter((student) => student.classId);
+  const desc = assigned.slice().sort((a, b) => b.score - a.score);
+  const asc = assigned.sort((a, b) => a.score - b.score);
+  seed.school.high = desc.length ? desc[0].score : 60;
+  seed.school.low = asc.length ? asc[0].score : 60;
   seed.school.personHigh = desc.slice(0, 8).map((student) => ({
     studentId: student.id,
     classId: student.classId,
@@ -93,10 +127,10 @@ function fillSchoolRanks(seed) {
     score: student.score,
     tone: gradeOf(student.score).tone,
   }));
-  seed.school.classRank = seed.school.classRank.map((row) => {
-    const cls = seed.classes.find((item) => item.name === row.name);
-    return cls ? { ...row, id: cls.id } : row;
-  });
+  seed.school.classRank = seed.classes
+    .filter((cls) => cls.studentCount > 0)
+    .sort((a, b) => b.avg - a.avg)
+    .map((cls) => ({ id: cls.id, name: cls.name, score: cls.avg }));
 }
 
 function createSeed() {
@@ -253,28 +287,6 @@ function createSeed() {
         良好: 230,
         优秀: 152,
       }),
-      classRank: [
-        { name: '551', score: 78.6 },
-        { name: '351', score: 75.1 },
-        { name: '352', score: 72.4 },
-        { name: '244', score: 71.0 },
-        { name: '443', score: 63.2 },
-      ],
-      personHigh: [
-        { name: '周启 · 351', score: 98 },
-        { name: '林晓 · 352', score: 96 },
-        { name: '何佳 · 551', score: 94 },
-        { name: '周子轩 · 352', score: 91 },
-      ],
-      personLow: [
-        { name: '刘可 · 443', score: -8 },
-        { name: '王小明 · 352', score: -5 },
-        { name: '赵雨 · 352', score: 12 },
-      ],
-      lowAttention: [
-        { id: 's-liuke', name: '刘可', meta: '443 · 近 7 日 -14 分', score: -8 },
-        { id: 's-wang', name: '王小明', meta: '352 · 近 7 日 -12 分', score: -5 },
-      ],
     },
     scorePresets: {
       add: [
@@ -300,6 +312,8 @@ function createSeed() {
 }
 
 let state = createSeed();
+let studentSequence = 0;
+let logSequence = 0;
 
 function getState() {
   return state;
@@ -315,8 +329,16 @@ function resetTeacherEmpty() {
   state = createSeed();
   state.teacherMode = 'empty';
   state.currentClassId = null;
+  const initialClass = getClass('c352');
+  const removedIds = new Set(getStudentsByClass('c352').map((student) => student.id));
   state.classes = state.classes.filter((c) => c.id !== 'c352');
   state.students = state.students.filter((s) => s.classId !== 'c352');
+  state.logs = state.logs.filter((log) => !removedIds.has(log.studentId));
+  state.parentBindings = state.parentBindings.filter((id) => !removedIds.has(id));
+  state.selectedChildId = state.parentBindings[0] || null;
+  state.school.classCount -= 1;
+  updateAggregate(state.school, classContribution(initialClass, -1));
+  fillSchoolRanks(state);
 }
 
 function getClass(classId) {
@@ -351,8 +373,7 @@ function setSelectedChild(id) {
 function getLogsForStudent(studentId) {
   return state.logs
     .filter((l) => l.studentId === studentId)
-    .slice()
-    .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
 function getSemesterComment(studentId) {
@@ -386,23 +407,25 @@ function bindChild(name, idNumber) {
     state.selectedChildId = found.id;
     return { ok: true, student: found };
   }
-  const id = `s-bound-${Date.now()}`;
+  const cls = state.classes.find((item) => item.name === '352') || getCurrentTeacherClass();
   const student = {
-    id,
+    id: `s-bound-${Date.now()}-${++studentSequence}`,
     name,
     studentNo: '--',
     score: 60,
-    classId: 'c352',
+    classId: cls ? cls.id : '',
     recentDelta: 0,
     idNumber,
   };
-  state.students.push(student);
-  state.parentBindings.push(id);
-  state.selectedChildId = id;
+  recordStudent(student, cls);
+  state.parentBindings.push(student.id);
+  state.selectedChildId = student.id;
   return { ok: true, student };
 }
 
 function createClass(name) {
+  const existing = state.classes.find((cls) => cls.name === name);
+  if (existing) return existing.id === state.currentClassId ? existing : null;
   const id = `c-${name}`;
   const cls = {
     id,
@@ -426,37 +449,91 @@ function createClass(name) {
   state.classes.unshift(cls);
   state.currentClassId = id;
   state.teacherMode = 'empty';
+  state.school.classCount += 1;
   return cls;
+}
+
+function classContribution(cls, direction = 1) {
+  return {
+    count: cls.studentCount * direction,
+    score: aggregateScoreTotal(cls) * direction / 10,
+    changes: cls.todayChanges * direction,
+    buckets: cls.distribution.map(({ label, count }) => ({ label, count: count * direction })),
+  };
+}
+
+function updateClassAndSchool(cls, change) {
+  updateAggregate(cls, change);
+  updateClassExtrema(cls, getStudentsByClass(cls.id));
+  updateAggregate(state.school, change);
+  fillSchoolRanks(state);
+}
+
+function recordStudent(student, cls) {
+  state.students.push(student);
+  if (cls) {
+    updateClassAndSchool(cls, {
+      count: 1,
+      score: student.score,
+      buckets: [{ label: bucketLabel(student.score), count: 1 }],
+    });
+  }
+}
+
+function addStudent(name, studentNo) {
+  const cls = getCurrentTeacherClass();
+  if (!cls) return { ok: false, message: '请先创建班级' };
+  const studentName = String(name || '').trim();
+  const number = studentNo == null ? '' : String(studentNo).trim();
+  if (!studentName || !number) return { ok: false, message: '请输入姓名和学号' };
+  if (getStudentsByClass(cls.id).some((student) => student.studentNo === number)) {
+    return { ok: false, message: '本班已存在该学号' };
+  }
+  const student = {
+    id: `s-manual-${Date.now()}-${++studentSequence}`,
+    name: studentName,
+    studentNo: number,
+    score: 60,
+    classId: cls.id,
+    recentDelta: 0,
+  };
+  recordStudent(student, cls);
+  state.teacherMode = 'ready';
+  return { ok: true, student };
 }
 
 function seedRosterForCurrentClass() {
   const cls = getCurrentTeacherClass();
   if (!cls) return;
-  // Restore design roster for demo if recreating 352; otherwise add sample kids
-  if (cls.name === '352' || !state.students.some((s) => s.classId === cls.id)) {
-    const seed = createSeed();
-    const extras = seed.students.filter((s) => s.classId === 'c352').map((s) => ({
-      ...s,
+  const roster = getStudentsByClass(cls.id);
+  const numbers = new Set(roster.map((student) => student.studentNo));
+  const seed = createSeed();
+  const extras = seed.students
+    .filter((student) => student.classId === 'c352' && !numbers.has(student.studentNo))
+    .map((student) => ({
+      id: `s-demo-${cls.id}-${student.id}`,
+      name: student.name,
+      studentNo: student.studentNo,
+      score: student.score,
       classId: cls.id,
+      recentDelta: 0,
     }));
-    state.students = state.students.filter((s) => s.classId !== cls.id).concat(extras);
-    cls.studentCount = 42;
-    cls.avg = 72.4;
-    cls.todayChanges = 12;
-    cls.high = 96;
-    cls.highName = '林晓';
-    cls.low = -5;
-    cls.lowName = '王小明';
-    cls.distribution = seed.classes[0].distribution;
+  if (extras.length) {
+    state.students.push(...extras);
+    const useClassSample = cls.name === '352' && !roster.length;
+    const change = useClassSample
+      ? classContribution(seed.classes[0])
+      : {
+        count: extras.length,
+        score: extras.reduce((total, student) => total + student.score, 0),
+        buckets: distributionFromStudents(extras),
+      };
+    updateClassAndSchool(cls, change);
   }
   state.teacherMode = 'ready';
 }
 
 function skipRoster() {
-  const cls = getCurrentTeacherClass();
-  if (cls) {
-    cls.studentCount = 0;
-  }
   state.teacherMode = 'ready';
 }
 
@@ -472,26 +549,40 @@ function isPresetReason(reason) {
 function adjustScore(studentId, delta, reason) {
   const student = getStudent(studentId);
   if (!student) return { ok: false, message: '未找到学生' };
+  const points = Math.round(Number(delta) * 10);
+  const previousScore = student.score;
+  const score = Math.round(previousScore * 10) + points;
+  if (!points || !Number.isSafeInteger(score)) return { ok: false, message: '请输入有效分值' };
   const text = String(reason || '').trim();
   // Preset names are valid as written, including 旷课 (2 chars).
   if (!text || (text.length < 4 && !isPresetReason(text))) {
     return { ok: false, message: '事由至少 4 个字' };
   }
-  // Keep one decimal place to avoid float drift
-  student.score = Math.round((student.score + delta) * 10) / 10;
-  student.recentDelta = Math.round(((student.recentDelta || 0) + delta) * 10) / 10;
+  student.score = score / 10;
+  student.recentDelta = (Math.round((student.recentDelta || 0) * 10) + points) / 10;
   const now = new Date();
   const pad = (n) => `${n}`.padStart(2, '0');
   const createdAt = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
   state.logs.unshift({
-    id: `l-${Date.now()}`,
+    id: `l-${now.getTime()}-${++logSequence}`,
     studentId,
-    delta,
+    delta: points / 10,
     reason: text,
     when: '刚刚',
     operatorName: '李老师',
     createdAt,
   });
+  const cls = getClass(student.classId);
+  if (cls) {
+    updateClassAndSchool(cls, {
+      score: points / 10,
+      changes: 1,
+      buckets: [
+        { label: bucketLabel(previousScore), count: -1 },
+        { label: bucketLabel(student.score), count: 1 },
+      ],
+    });
+  }
   return { ok: true, student };
 }
 
@@ -513,12 +604,12 @@ function getTeacherHomeStats() {
   return {
     class: cls,
     attention,
-    studentCount: students.length || cls.studentCount,
+    studentCount: cls.studentCount,
   };
 }
 
 function getClassBoard(classId) {
-  const cls = getClass(classId) || getCurrentTeacherClass();
+  const cls = classId ? getClass(classId) : getCurrentTeacherClass();
   if (!cls) return null;
   const students = getStudentsByClass(cls.id).slice().sort((a, b) => b.score - a.score);
   const low = students.slice().sort((a, b) => a.score - b.score);
@@ -547,6 +638,7 @@ module.exports = {
   setSemesterComment,
   bindChild,
   createClass,
+  addStudent,
   seedRosterForCurrentClass,
   skipRoster,
   adjustScore,

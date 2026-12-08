@@ -8,6 +8,7 @@ Page({
     className: '',
     studentNo: '',
     score: '',
+    grade: '',
     tone: '',
     allLogs: [],
     logs: [],
@@ -48,6 +49,7 @@ Page({
         className: '',
         studentNo: '',
         score: '',
+        grade: '',
         tone: '',
         comment: '',
         isTeacher,
@@ -57,6 +59,7 @@ Page({
     }
 
     const cls = store.getClass(student.classId);
+    const grade = gradeOf(student.score);
     const comment = store.getSemesterComment(student.id) || '';
     const allLogs = store.getLogsForStudent(student.id);
     // Teacher always sees comment block; parent/admin only when comment exists
@@ -68,7 +71,8 @@ Page({
       className: (cls && cls.name) || '',
       studentNo: student.studentNo,
       score: student.score,
-      tone: gradeOf(student.score).tone,
+      grade: grade.label,
+      tone: grade.tone,
       allLogs,
       comment,
       isTeacher,

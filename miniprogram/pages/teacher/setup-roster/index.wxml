@@ -18,5 +18,6 @@
   </view>
 
   <view class="btn btn-primary" bindtap="importDemo">演示导入花名册</view>
-  <view class="btn btn-ghost" style="margin-top:20rpx" bindtap="skip">暂时跳过</view>
+  <view class="btn btn-ghost roster-action" bindtap="openAddStudent">手动添加学生</view>
+  <view class="btn btn-ghost roster-action" bindtap="skip">暂时跳过</view>
 </view>

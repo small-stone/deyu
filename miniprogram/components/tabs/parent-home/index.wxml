@@ -1,4 +1,4 @@
-<view class="panel" wx:if="{{child}}">
+<view class="panel">
   <view class="nav-row">
     <view>
       <view class="nav-title">我的孩子</view>
@@ -17,25 +17,27 @@
     <view class="child-chip" data-id="bind" bindtap="selectChild">＋ 绑定</view>
   </view>
 
-  <view class="score-panel">
+  <view class="score-panel" wx:if="{{child}}">
     <view class="top">
       <view class="who">当前德育分</view>
-      <view class="cls">{{className}}</view>
+      <view class="cls" wx:if="{{className}}">{{className}}</view>
     </view>
     <view class="score-main">
       <score-ring score="{{child.score}}" />
       <view class="score-side">
-        <view class="line"><text>初始分</text><strong>60</strong></view>
-        <view class="line"><text>本学期</text><strong>{{termDelta}}</strong></view>
-        <view class="line"><text>本班排名</text><strong>{{rank}}</strong></view>
+        <view class="line"><text>初始分</text><text class="stat-value">60</text></view>
+        <view class="line"><text>本学期</text><text class="stat-value">{{termDelta}}</text></view>
+        <view class="line"><text>本班排名</text><text class="stat-value">{{rank}}</text></view>
       </view>
     </view>
   </view>
 
-  <view class="section-h">
-    <view class="section-title">近期记录</view>
-    <view class="more" bindtap="openTimeline">查看全部 ›</view>
-  </view>
-  <timeline-list items="{{recent}}" />
+  <block wx:if="{{child}}">
+    <view class="section-h">
+      <view class="section-title">近期记录</view>
+      <view class="more" bindtap="openTimeline">查看全部 ›</view>
+    </view>
+    <timeline-list items="{{recent}}" />
+  </block>
 
 </view>

@@ -1,12 +1,12 @@
 <view class="panel">
   <view class="nav-row">
     <view class="nav-title">花名册</view>
-    <view class="add">＋ 新增</view>
+    <view class="add" bindtap="openAddStudent">＋ 新增</view>
   </view>
 
   <view class="upload-zone" bindtap="importDemo">
     <view class="t1">上传 Excel / CSV</view>
-    <view class="t2">下载标准模板后再导入（演示可点此刷新）</view>
+    <view class="t2">演示：点击导入示例花名册</view>
   </view>
 
   <view class="search">

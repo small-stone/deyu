@@ -31,7 +31,7 @@ Component({
       this.setData({
         className: cls.name,
         teacherName: cls.teacherName,
-        studentCount: liveCount || cls.studentCount,
+        studentCount: cls.studentCount,
         emptyStudents: liveCount === 0,
         stats: [
           { k: '平均分', v: cls.avg, s: '全班' },

@@ -41,7 +41,7 @@
     <view class="rank-row" wx:for="{{list}}" wx:key="id" data-id="{{item.id}}" data-kind="{{item.kind}}" bindtap="openRow">
       <view class="medal {{item.rank === 1 ? 'm1' : (item.rank === 2 ? 'm2' : (item.rank === 3 ? 'm3' : ''))}}">{{item.rank}}</view>
       <view class="bar-wrap">
-        <view class="nm"><text>{{item.name}}</text><strong class="{{item.tone || (item.low ? 'lo' : '')}}">{{item.score}}</strong></view>
+        <view class="nm"><text>{{item.name}}</text><text class="rank-score {{item.tone || (item.low ? 'lo' : '')}}">{{item.score}}</text></view>
         <view class="bar"><view class="fill {{item.tone || (item.low ? 'low' : '')}}" style="width: {{item.width}}%"></view></view>
       </view>
     </view>
