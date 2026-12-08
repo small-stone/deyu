@@ -4,6 +4,7 @@ const { gradeOf, personalBarWidth } = require('../../../utils/score-bar');
 
 Page({
   data: {
+    authorized: false,
     className: '',
     stats: [],
     distribution: [],
@@ -11,32 +12,40 @@ Page({
     list: [],
     preview: false,
     classId: '',
+    missing: false,
   },
 
   onLoad(query) {
+    const preview = query.preview === '1';
+    if (!app.requireRole(preview ? 'admin' : 'teacher')) return;
     this.setData({
-      preview: query.preview === '1',
-      classId: query.classId || '',
+      authorized: true,
+      preview,
+      classId: preview ? query.classId || '' : '',
     });
   },
 
   onShow() {
-    if (!this.data.preview) {
-      app.setRole('teacher');
-    }
+    if (!this.data.authorized) return;
     this.refresh();
   },
 
   refresh() {
-    const board = store.getClassBoard(this.data.classId || undefined);
-    if (!board) return;
+    const { preview, classId, listMode } = this.data;
+    const board = preview && !classId ? null : store.getClassBoard(classId || undefined);
+    if (!board) {
+      this.setData({ missing: true, className: '', stats: [], distribution: [], list: [] });
+      return;
+    }
     const cls = board.class;
-    const list = this.data.listMode === 'high' ? board.highList : board.lowList;
+    const list = listMode === 'high' ? board.highList : board.lowList;
+    const hasStudents = cls.studentCount > 0;
     this.setData({
+      missing: false,
       className: cls.name,
       stats: [
-        { k: '最高分', v: cls.high, s: cls.highName, tone: 'hi' },
-        { k: '最低分', v: cls.low, s: cls.lowName, tone: 'lo' },
+        { k: '最高分', v: hasStudents ? cls.high : '—', s: hasStudents ? cls.highName : '', tone: 'hi' },
+        { k: '最低分', v: hasStudents ? cls.low : '—', s: hasStudents ? cls.lowName : '', tone: 'lo' },
       ],
       distribution: cls.distribution || [],
       list: list.map((s, i) => Object.assign({}, s, {

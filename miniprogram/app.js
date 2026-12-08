@@ -1,23 +1,68 @@
 const store = require('./data/demo-store');
+const { requestIdentity } = require('./services/identity');
+
+const welcomeUrl = '/pages/welcome/index';
+const roleHomes = {
+  parent: '/pages/parent/main/index',
+  teacher: '/pages/teacher/main/index',
+  admin: '/pages/admin/main/index',
+};
+
+function teacherEntry() {
+  const { teacherMode, currentClassId } = store.getState();
+  if (teacherMode === 'empty') {
+    if (!currentClassId) return '/pages/teacher/setup-class/index';
+    if (!store.getStudentsByClass(currentClassId).length) return '/pages/teacher/setup-roster/index';
+  }
+  return roleHomes.teacher;
+}
 
 App({
-  onLaunch() {
-    this.globalData = {
-      currentRole: null,
-      env: '',
-    };
+  globalData: {
+    identity: null,
+    currentRole: null,
   },
 
-  setRole(role) {
-    this.globalData.currentRole = role;
+  loadIdentity() {
+    if (!this.identityRequest) {
+      this.identityRequest = requestIdentity('login').then(
+        (identity) => {
+          this.identityRequest = null;
+          const previousRole = this.getRole();
+          this.rememberIdentity(identity);
+          if (previousRole && !this.getRole()) this.openRoot(welcomeUrl);
+          return identity;
+        },
+        (error) => {
+          this.identityRequest = null;
+          throw error;
+        }
+      );
+    }
+    return this.identityRequest;
   },
 
-  clearRole() {
-    this.globalData.currentRole = null;
+  chooseRole(role) {
+    return requestIdentity('setRole', role).then((identity) => this.rememberIdentity(identity));
+  },
+
+  rememberIdentity(identity) {
+    this.globalData.identity = identity;
+    if (!identity.roles.includes(this.getRole())) this.globalData.currentRole = null;
+    return identity;
   },
 
   getRole() {
     return this.globalData.currentRole;
+  },
+
+  requireRole(allowed) {
+    const role = this.getRole();
+    const { identity } = this.globalData;
+    const roles = Array.isArray(allowed) ? allowed : [allowed];
+    if (role && roles.includes(role) && identity && identity.roles.includes(role)) return true;
+    this.openRoot(welcomeUrl);
+    return false;
   },
 
   // Role homes are stack roots (no back button). Secondary pages use navigateTo.
@@ -41,45 +86,23 @@ App({
     });
   },
 
-  enterParent() {
-    this.setRole('parent');
-    this.openRoot('/pages/parent/main/index');
-  },
-
-  enterTeacher() {
-    this.setRole('teacher');
-    const state = store.getState();
-    let setupUrl = '';
-    if (state.teacherMode === 'empty' && !state.currentClassId) {
-      setupUrl = '/pages/teacher/setup-class/index';
-    } else if (state.teacherMode === 'empty' && state.currentClassId) {
-      const count = store.getStudentsByClass(state.currentClassId).length;
-      if (count === 0) setupUrl = '/pages/teacher/setup-roster/index';
-    }
-    if (setupUrl) {
-      const pages = getCurrentPages();
-      const current = pages[pages.length - 1];
-      // From the role picker this is a secondary flow and keeps a back button.
-      if (current && current.route === 'pages/welcome/index') this.openPage(setupUrl);
-      else this.openRoot(setupUrl);
-      return;
-    }
-    this.openRoot('/pages/teacher/main/index');
-  },
-
-  enterAdmin() {
-    this.setRole('admin');
-    this.openRoot('/pages/admin/main/index');
+  enterRole(role) {
+    const { identity } = this.globalData;
+    if (!identity || identity.role !== role || !identity.roles.includes(role)) return false;
+    this.globalData.currentRole = role;
+    this.openRoot(role === 'teacher' ? teacherEntry() : roleHomes[role]);
+    return true;
   },
 
   switchRole() {
-    this.clearRole();
-    this.openRoot('/pages/welcome/index');
+    if (this.getRole()) this.openPage(`${welcomeUrl}?chooseRole=1`);
+    else this.openRoot(welcomeUrl);
   },
 
   resetTeacherEmptyDemo() {
+    if (!this.requireRole('teacher')) return;
     store.resetTeacherEmpty();
-    this.enterTeacher();
+    this.enterRole('teacher');
   },
 
   reseedDemo() {

@@ -3,11 +3,13 @@ const store = require('../../../data/demo-store');
 
 Page({
   data: {
+    authorized: false,
     className: '352',
+    submitting: false,
   },
 
   onShow() {
-    app.setRole('teacher');
+    this.setData({ authorized: app.requireRole('teacher') });
   },
 
   onInput(e) {
@@ -15,6 +17,7 @@ Page({
   },
 
   submit() {
+    if (!this.data.authorized || this.data.submitting) return;
     const name = (this.data.className || '').trim();
     if (!name) {
       wx.showToast({ title: '请填写班级编号', icon: 'none' });
@@ -24,6 +27,10 @@ Page({
       wx.showToast({ title: '该班级编号已存在', icon: 'none' });
       return;
     }
-    wx.navigateTo({ url: '/pages/teacher/setup-roster/index' });
+    this.setData({ submitting: true });
+    wx.redirectTo({
+      url: '/pages/teacher/setup-roster/index',
+      fail: () => this.setData({ submitting: false }),
+    });
   },
 });

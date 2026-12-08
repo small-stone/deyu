@@ -9,7 +9,7 @@
   <view class="score-panel">
     <view class="top">
       <view class="who">全校平均德育分</view>
-      <view class="cls">{{school.classCount}} 个班</view>
+      <view class="cls">{{school.classCount}} 个班 · {{school.studentCount}} 人</view>
     </view>
     <view class="avg-row">
       <text class="avg">{{school.avg}}</text>

@@ -9,38 +9,40 @@
     <view class="desc">记录每一次成长与提醒。\n透明、可追溯的班级德育分。</view>
   </view>
 
-  <view class="role-card r1" bindtap="enterParent">
-    <view class="role-ico">
-      <image src="/images/icons/role-parent.svg" mode="aspectFit" />
-    </view>
-    <view class="role-text">
-      <view class="rt">我是家长</view>
-      <view class="rd">绑定孩子，查看分数与记录</view>
-    </view>
-    <view class="arrow">›</view>
+  <view wx:if="{{status === 'loading'}}" class="login-status">正在使用微信登录…</view>
+  <view wx:elif="{{status === 'error'}}" class="card login-status">
+    <view>{{message}}</view>
+    <button class="btn btn-primary login-button" bindtap="retryLogin">重新登录</button>
   </view>
 
-  <view class="role-card r2" bindtap="enterTeacher">
-    <view class="role-ico">
-      <image src="/images/icons/role-teacher.svg" mode="aspectFit" />
-    </view>
-    <view class="role-text">
-      <view class="rt">我是班主任</view>
-      <view class="rd">花名册 · 加减分 · 本班看板</view>
-    </view>
-    <view class="arrow">›</view>
-  </view>
+  <block wx:elif="{{status === 'choose'}}">
+    <view class="choice-title">{{switching ? '切换身份' : '选择身份'}}</view>
+    <button
+      wx:for="{{roleCards}}"
+      wx:key="id"
+      class="role-card {{item.style}} {{roleAccess[item.id] ? '' : 'unavailable'}}"
+      data-role="{{item.id}}"
+      bindtap="selectRole"
+      disabled="{{!roleAccess[item.id] || !!pendingRole}}"
+    >
+      <view class="role-ico">
+        <image src="/images/icons/role-{{item.id}}.svg" mode="aspectFit" />
+      </view>
+      <view class="role-text">
+        <view class="rt">我是{{item.name}}</view>
+        <view class="rd">{{roleAccess[item.id] ? item.description : '请联系学校开通此身份'}}</view>
+      </view>
+      <text wx:if="{{pendingRole === item.id}}" class="role-note">保存中…</text>
+      <text wx:elif="{{switching && currentRole === item.id && roleAccess[item.id]}}" class="role-note">当前身份</text>
+      <text wx:elif="{{roleAccess[item.id]}}" class="arrow">›</text>
+    </button>
+    <view wx:if="{{message}}" class="choice-message">{{message}}</view>
+  </block>
 
-  <view class="role-card r3" bindtap="enterAdmin">
-    <view class="role-ico">
-      <image src="/images/icons/role-admin.svg" mode="aspectFit" />
-    </view>
-    <view class="role-text">
-      <view class="rt">我是管理员</view>
-      <view class="rd">全校数据与排名总览</view>
-    </view>
-    <view class="arrow">›</view>
-  </view>
-
-  <view class="hint">班主任 / 管理员使用邀请码激活（演示可直接进入）</view>
+  <button
+    wx:if="{{switching}}"
+    class="btn btn-ghost login-button"
+    bindtap="cancelSwitch"
+    disabled="{{!!pendingRole}}"
+  >取消切换</button>
 </view>

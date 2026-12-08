@@ -9,7 +9,7 @@ Page({
   },
 
   onShow() {
-    app.setRole('admin');
+    if (!app.requireRole('admin')) return;
     const state = store.getState();
     this.setData({
       school: state.school,

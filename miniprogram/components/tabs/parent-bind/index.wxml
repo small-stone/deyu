@@ -17,7 +17,7 @@
 
   <view class="tip card" style="margin-top:28rpx">
     <view class="name">演示提示</view>
-    <view class="meta-t">可绑定已有学生「陈一诺」或填写任意姓名新增演示孩子。</view>
+    <view class="meta-t">可试绑「周子轩」，演示证件号 000000201801010000。</view>
   </view>
 
 </view>

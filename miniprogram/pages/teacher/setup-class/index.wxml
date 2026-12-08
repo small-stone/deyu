@@ -1,4 +1,4 @@
-<view class="page no-tab">
+<view class="page no-tab" wx:if="{{authorized}}">
   <view class="nav-row">
     <view>
       <view class="nav-title">创建班级</view>
@@ -9,7 +9,7 @@
   <view class="card hero">
     <view class="emoji">🏫</view>
     <view class="t">开始管理你的班级</view>
-    <view class="d">填写班级编号后即可上传花名册，开始记录德育分。</view>
+      <view class="d">填写班级编号后即可添加学生，开始记录德育分。</view>
   </view>
 
   <view class="field">

@@ -1,4 +1,4 @@
-<view class="shell">
+<view class="shell" wx:if="{{authorized}}">
   <view class="body">
     <view hidden="{{tab !== 'home'}}" wx:if="{{visited.home}}">
       <teacher-home active="{{tab === 'home'}}" bind:switchtab="onSwitchTab" />

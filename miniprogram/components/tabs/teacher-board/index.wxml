@@ -32,5 +32,6 @@
         <view class="bar"><view class="fill {{item.tone}}" style="width: {{item.width}}%"></view></view>
       </view>
     </view>
+    <view wx:if="{{!list.length}}" class="empty">暂无学生排名</view>
   </view>
 </view>

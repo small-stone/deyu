@@ -7,7 +7,7 @@ Page({
   },
 
   onShow() {
-    app.setRole('admin');
+    if (!app.requireRole('admin')) return;
     this.setData({ classes: store.getState().classes });
   },
 

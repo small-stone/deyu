@@ -14,13 +14,12 @@ Page({
     tabActive: 'profile',
   },
 
-  onLoad(query) {
-    const role = query.role || app.getRole() || 'parent';
-    app.setRole(role);
+  onLoad() {
+    if (!app.requireRole(['parent', 'teacher', 'admin'])) return;
+    const role = app.getRole();
     this.setData({
       role,
       roleLabel: ROLE_LABEL[role] || role,
-      tabActive: role === 'admin' ? 'profile' : 'profile',
     });
   },
 

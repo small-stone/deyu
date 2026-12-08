@@ -134,12 +134,37 @@ page {
   color: #E07A5F;
 }
 
-.seg-item.on.add {
+.score-page .score-modes {
+  flex-shrink: 0;
+}
+
+.score-page .score-modes .seg-item {
+  box-sizing: border-box;
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+  background: transparent;
+  line-height: 1.4;
+}
+
+.score-modes .seg-item::after {
+  border: 0;
+}
+
+.score-modes .seg-item.mode-pressed {
+  opacity: 0.7;
+}
+
+.score-page .score-modes .seg-item.on.add {
+  background: #DDF4EE;
   color: #0A6B5C;
 }
 
-.seg-item.on.deduct {
-  color: #E07A5F;
+.score-page .score-modes .seg-item.on.deduct {
+  background: #FCEBE6;
+  color: #A34C3B;
 }
 
 .tag.active.deduct {

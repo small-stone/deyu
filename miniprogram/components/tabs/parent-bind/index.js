@@ -19,11 +19,13 @@ Component({
         return;
       }
       const res = store.bindChild(name.trim(), idNumber.trim());
-      if (res.ok) {
-        wx.showToast({ title: '绑定成功', icon: 'success' });
-        this.setData({ name: '', idNumber: '' });
-        this.triggerEvent('switchtab', { key: 'home' });
+      if (!res.ok) {
+        wx.showToast({ title: res.message, icon: 'none' });
+        return;
       }
+      wx.showToast({ title: '绑定成功', icon: 'success' });
+      this.setData({ name: '', idNumber: '' });
+      this.triggerEvent('switchtab', { key: 'home' });
     },
   },
 });

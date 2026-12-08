@@ -8,17 +8,23 @@ const TITLES = {
 
 Page({
   data: {
+    authorized: false,
     tab: 'home',
     visited: { home: true, bind: false, profile: false },
   },
 
   onLoad(query) {
-    app.setRole('parent');
+    if (!app.requireRole('parent')) return;
+    this.setData({ authorized: true });
     this.switchTab(query.tab || 'home', true);
   },
 
   onShow() {
-    app.setRole('parent');
+    if (!this.data.authorized) return;
+    if (!app.requireRole('parent')) {
+      this.setData({ authorized: false });
+      return;
+    }
     if (wx.hideHomeButton) wx.hideHomeButton();
   },
 

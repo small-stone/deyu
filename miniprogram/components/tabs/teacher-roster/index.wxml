@@ -5,8 +5,8 @@
   </view>
 
   <view class="upload-zone" bindtap="importDemo">
-    <view class="t1">上传 Excel / CSV</view>
-    <view class="t2">演示：点击导入示例花名册</view>
+    <view class="t1">导入示例花名册</view>
+    <view class="t2">补齐示例学生，保留已有记录</view>
   </view>
 
   <view class="search">

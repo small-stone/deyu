@@ -11,9 +11,21 @@
     </view>
   </view>
 
-  <view class="seg">
-    <view class="seg-item {{mode === 'add' ? 'on add' : ''}}" data-mode="add" bindtap="setMode">加分</view>
-    <view class="seg-item {{mode === 'deduct' ? 'on deduct' : ''}}" data-mode="deduct" bindtap="setMode">减分</view>
+  <view class="seg score-modes">
+    <button
+      class="seg-item {{mode === 'add' ? 'on add' : ''}}"
+      data-mode="add"
+      disabled="{{submitted}}"
+      hover-class="mode-pressed"
+      bindtap="setMode"
+    >加分</button>
+    <button
+      class="seg-item {{mode === 'deduct' ? 'on deduct' : ''}}"
+      data-mode="deduct"
+      disabled="{{submitted}}"
+      hover-class="mode-pressed"
+      bindtap="setMode"
+    >减分</button>
   </view>
 
   <view class="tag-label">{{mode === 'add' ? '加分事项' : '减分事项'}}</view>
@@ -65,4 +77,7 @@
       bindtap="submit"
     >{{submitted ? '已提交' : (mode === 'add' ? '确认加分' : '确认减分')}}</view>
   </view>
+</view>
+<view class="page no-tab" wx:elif="{{authorized}}">
+  <view class="card empty">未找到可记分的本班学生</view>
 </view>

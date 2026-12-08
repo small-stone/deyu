@@ -12,7 +12,7 @@ Page({
   },
 
   onShow() {
-    app.setRole('teacher');
+    if (!app.requireRole('teacher')) return;
     const state = store.getState();
     if (state.teacherMode === 'empty' && !state.currentClassId) {
       wx.redirectTo({ url: '/pages/teacher/setup-class/index' });

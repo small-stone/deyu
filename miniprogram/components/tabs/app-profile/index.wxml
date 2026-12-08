@@ -2,15 +2,15 @@
   <view class="nav-row">
     <view>
       <view class="nav-title">我的</view>
-      <view class="sub">当前角色 · {{roleLabel}}（演示）</view>
+      <view class="sub">当前身份 · {{roleLabel}}</view>
     </view>
   </view>
 
   <view class="card profile-card">
     <view class="row" bindtap="switchRole">
       <view>
-        <view class="name">切换角色</view>
-        <view class="meta-t">返回欢迎页重新选择身份</view>
+        <view class="name">切换身份</view>
+        <view class="meta-t">选择此微信账号已开通的身份</view>
       </view>
       <view class="arrow">›</view>
     </view>

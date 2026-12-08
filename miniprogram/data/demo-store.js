@@ -12,7 +12,7 @@ const CHART_RANGE = {
   不及格: '(0-60)',
   及格: '(60-75)',
   良好: '(75-90)',
-  优秀: '(>90)',
+  优秀: '(≥90)',
 };
 const GRADE_SAMPLE = {
   极差: -1,
@@ -136,7 +136,7 @@ function fillSchoolRanks(seed) {
 function createSeed() {
   const students352 = [
     { id: 's-lin', name: '林晓', studentNo: '12', score: 96, classId: 'c352', recentDelta: 4 },
-    { id: 's-zhou', name: '周子轩', studentNo: '03', score: 91, classId: 'c352', recentDelta: 2 },
+    { id: 's-zhou', name: '周子轩', studentNo: '03', score: 91, classId: 'c352', recentDelta: 2, idNumber: '000000201801010000' },
     { id: 's-su', name: '苏晴', studentNo: '15', score: 88, classId: 'c352', recentDelta: 3 },
     { id: 's-chen1', name: '陈一诺', studentNo: '08', score: 86, classId: 'c352', recentDelta: 6, idNumber: '110101201801011234' },
     { id: 's-zhao', name: '赵雨', studentNo: '25', score: 12, classId: 'c352', recentDelta: -8 },
@@ -312,6 +312,7 @@ function createSeed() {
 }
 
 let state = createSeed();
+let classSequence = 0;
 let studentSequence = 0;
 let logSequence = 0;
 
@@ -397,28 +398,15 @@ function setSemesterComment(studentId, text, variantIndex) {
 }
 
 function bindChild(name, idNumber) {
-  const found = state.students.find(
-    (s) => s.name === name && (!s.idNumber || s.idNumber === idNumber || idNumber.includes('****'))
+  const student = idNumber && state.students.find(
+    (item) => item.name === name && item.idNumber === idNumber
   );
-  if (found) {
-    if (!state.parentBindings.includes(found.id)) {
-      state.parentBindings.push(found.id);
-    }
-    state.selectedChildId = found.id;
-    return { ok: true, student: found };
+  if (!student) {
+    return { ok: false, message: '未找到学生，请核对信息或联系班主任' };
   }
-  const cls = state.classes.find((item) => item.name === '352') || getCurrentTeacherClass();
-  const student = {
-    id: `s-bound-${Date.now()}-${++studentSequence}`,
-    name,
-    studentNo: '--',
-    score: 60,
-    classId: cls ? cls.id : '',
-    recentDelta: 0,
-    idNumber,
-  };
-  recordStudent(student, cls);
-  state.parentBindings.push(student.id);
+  if (!state.parentBindings.includes(student.id)) {
+    state.parentBindings.push(student.id);
+  }
   state.selectedChildId = student.id;
   return { ok: true, student };
 }
@@ -426,7 +414,7 @@ function bindChild(name, idNumber) {
 function createClass(name) {
   const existing = state.classes.find((cls) => cls.name === name);
   if (existing) return existing.id === state.currentClassId ? existing : null;
-  const id = `c-${name}`;
+  const id = `c-custom-${++classSequence}`;
   const cls = {
     id,
     name,

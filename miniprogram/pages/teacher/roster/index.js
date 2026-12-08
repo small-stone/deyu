@@ -9,7 +9,7 @@ Page({
   },
 
   onShow() {
-    app.setRole('teacher');
+    if (!app.requireRole('teacher')) return;
     this.refresh();
   },
 

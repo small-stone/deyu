@@ -9,17 +9,23 @@ const TITLES = {
 
 Page({
   data: {
+    authorized: false,
     tab: 'home',
     visited: { home: true, students: false, board: false, profile: false },
   },
 
   onLoad(query) {
-    app.setRole('teacher');
+    if (!app.requireRole('teacher')) return;
+    this.setData({ authorized: true });
     this.switchTab(query.tab || 'home', true);
   },
 
   onShow() {
-    app.setRole('teacher');
+    if (!this.data.authorized) return;
+    if (!app.requireRole('teacher')) {
+      this.setData({ authorized: false });
+      return;
+    }
     if (wx.hideHomeButton) wx.hideHomeButton();
   },
 

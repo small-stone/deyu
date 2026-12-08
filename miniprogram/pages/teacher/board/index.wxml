@@ -1,4 +1,7 @@
-<view class="page {{preview ? 'no-tab' : ''}}">
+<view class="page no-tab" wx:if="{{authorized && missing}}">
+  <view class="card empty">未找到该班级</view>
+</view>
+<view class="page {{preview ? 'no-tab' : ''}}" wx:elif="{{authorized}}">
   <view class="nav-row">
     <view>
       <view class="nav-title">本班看板</view>
@@ -24,7 +27,7 @@
     <view class="seg-item {{listMode === 'low' ? 'on' : ''}}" data-mode="low" bindtap="setListMode">低分关注</view>
   </view>
 
-  <view class="card">
+  <view class="card" wx:if="{{list.length}}">
     <view class="rank-row" wx:for="{{list}}" wx:key="id" data-id="{{item.id}}" bindtap="openStudent">
       <view class="medal {{item.rank === 1 ? 'm1' : (item.rank === 2 ? 'm2' : (item.rank === 3 ? 'm3' : ''))}}">{{item.rank}}</view>
       <view class="bar-wrap">
@@ -33,6 +36,7 @@
       </view>
     </view>
   </view>
+  <view class="card empty" wx:else>本班暂无学生</view>
 
   <role-tabbar wx:if="{{!preview}}" role="teacher" active="board" />
 </view>

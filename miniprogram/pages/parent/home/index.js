@@ -13,7 +13,7 @@ Page({
   },
 
   onShow() {
-    app.setRole('parent');
+    if (!app.requireRole('parent')) return;
     this.refresh();
   },
 

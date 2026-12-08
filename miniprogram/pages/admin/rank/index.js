@@ -14,7 +14,7 @@ Page({
   },
 
   onShow() {
-    app.setRole('admin');
+    if (!app.requireRole('admin')) return;
     this.refresh();
   },
 

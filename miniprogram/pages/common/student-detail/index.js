@@ -1,6 +1,23 @@
+const app = getApp();
 const store = require('../../../data/demo-store');
 const { gradeOf } = require('../../../utils/score-bar');
 const { generateSemesterComment } = require('../../../utils/semester-comment');
+
+function findVisibleStudent(role, id) {
+  if (role === 'parent') {
+    const children = store.getParentChildren();
+    if (id) return children.find((child) => child.id === id) || null;
+    const selected = store.getSelectedChild();
+    return (selected && children.find((child) => child.id === selected.id)) || children[0] || null;
+  }
+
+  const student = id ? store.getStudent(id) : null;
+  if (role === 'teacher') {
+    const cls = store.getCurrentTeacherClass();
+    if (!cls || !student || student.classId !== cls.id) return null;
+  }
+  return student;
+}
 
 Page({
   data: {
@@ -29,17 +46,13 @@ Page({
   },
 
   refresh() {
-    const app = getApp();
-    const role = app.getRole ? app.getRole() : null;
-    const isTeacher = role === 'teacher';
-
-    // Parent may open without id — use selected bound child
-    if (!this.studentId && role === 'parent') {
-      const selected = store.getSelectedChild();
-      if (selected) this.studentId = selected.id;
+    if (!app.requireRole(['parent', 'teacher', 'admin'])) {
+      this.setData({ student: null, missing: false });
+      return;
     }
-
-    const student = this.studentId ? store.getStudent(this.studentId) : null;
+    const role = app.getRole();
+    const isTeacher = role === 'teacher';
+    const student = findVisibleStudent(role, this.studentId);
     if (!student) {
       this.setData({
         student: null,
@@ -109,8 +122,10 @@ Page({
   },
 
   applyGeneratedComment(isRegenerate) {
-    const { student, allLogs, comment } = this.data;
+    if (app.getRole() !== 'teacher') return;
+    const student = findVisibleStudent('teacher', this.studentId);
     if (!student) return;
+    const { allLogs, comment } = this.data;
     const result = generateSemesterComment(student, allLogs, {
       excludeText: isRegenerate ? comment : '',
       variantIndex: isRegenerate ? undefined : 0,

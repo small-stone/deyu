@@ -3,11 +3,15 @@ const store = require('../../../data/demo-store');
 
 Page({
   data: {
+    authorized: false,
     className: '',
   },
 
   onShow() {
-    app.setRole('teacher');
+    if (!app.requireRole('teacher')) {
+      this.setData({ authorized: false });
+      return;
+    }
     const cls = store.getCurrentTeacherClass();
     if (!cls) {
       wx.navigateBack({
@@ -15,10 +19,11 @@ Page({
       });
       return;
     }
-    this.setData({ className: cls.name });
+    this.setData({ authorized: true, className: cls.name });
   },
 
   importDemo() {
+    if (!this.data.authorized) return;
     store.seedRosterForCurrentClass();
     wx.showToast({ title: '导入成功', icon: 'success' });
     app.openRoot('/pages/teacher/main/index');
@@ -29,6 +34,7 @@ Page({
   },
 
   skip() {
+    if (!this.data.authorized) return;
     store.skipRoster();
     app.openRoot('/pages/teacher/main/index');
   },

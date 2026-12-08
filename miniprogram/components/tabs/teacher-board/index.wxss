@@ -1,3 +1,9 @@
 /* teacher board uses global styles */
 
 .panel{min-height:60vh}
+
+.empty {
+  padding: 24rpx 0;
+  text-align: center;
+  color: var(--ink-55);
+}

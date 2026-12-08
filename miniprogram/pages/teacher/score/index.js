@@ -1,3 +1,4 @@
+const app = getApp();
 const store = require('../../../data/demo-store');
 const { gradeOf } = require('../../../utils/score-bar');
 
@@ -31,6 +32,7 @@ function presetsFor(mode) {
 
 Page({
   data: {
+    authorized: false,
     student: null,
     className: '',
     tone: '',
@@ -43,12 +45,12 @@ Page({
   },
 
   onLoad(query) {
+    if (!app.requireRole('teacher')) return;
     const cls = store.getCurrentTeacherClass();
-    let student = query.id ? store.getStudent(query.id) : null;
-    if (!student && cls) {
-      student = store.getStudentsByClass(cls.id)[0];
-    }
+    const students = cls ? store.getStudentsByClass(cls.id) : [];
+    const student = (query.id ? students.find((person) => person.id === query.id) : students[0]) || null;
     this.setData({
+      authorized: true,
       student,
       className: (cls && cls.name) || '',
       tone: student ? gradeOf(student.score).tone : '',
@@ -65,7 +67,7 @@ Page({
 
   setMode(e) {
     const mode = e.currentTarget.dataset.mode;
-    if (!mode || mode === this.data.mode) return;
+    if (this.data.submitted || (mode !== 'add' && mode !== 'deduct') || mode === this.data.mode) return;
     this.setData({
       mode,
       presets: presetsFor(mode),
