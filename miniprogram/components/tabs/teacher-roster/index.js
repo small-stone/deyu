@@ -1,4 +1,4 @@
-const store = require('../../../data/demo-store');
+const store = require('../../../data/store');
 const { gradeOf } = require('../../../utils/score-bar');
 
 Component({
@@ -17,11 +17,9 @@ Component({
       if (!cls) return;
       let list = store.getStudentsByClass(cls.id).slice().sort((a, b) => b.score - a.score);
       const kw = (this.data.keyword || '').trim();
-      if (kw) list = list.filter((s) => s.name.includes(kw) || String(s.studentNo).includes(kw));
+      if (kw) list = list.filter((student) => student.name.includes(kw));
       this.setData({
-        students: list.map((student) => Object.assign({}, student, {
-          tone: gradeOf(student.score).tone,
-        })),
+        students: list.map(({ id, name, score }) => ({ id, name, score, tone: gradeOf(score).tone })),
       });
     },
     onSearch(e) {
@@ -29,13 +27,11 @@ Component({
       if (this._searchTimer) clearTimeout(this._searchTimer);
       this._searchTimer = setTimeout(() => this.refresh(), 200);
     },
-    importDemo() {
-      store.seedRosterForCurrentClass();
-      wx.showToast({ title: '示例花名册已就绪', icon: 'none' });
-      this.refresh();
-    },
     openAddStudent() {
       wx.navigateTo({ url: '/pages/teacher/add-student/index' });
+    },
+    openImport() {
+      wx.navigateTo({ url: '/pages/teacher/import-roster/index' });
     },
     openScore(e) {
       const id = e.currentTarget.dataset.id;

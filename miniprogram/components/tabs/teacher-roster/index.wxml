@@ -1,16 +1,14 @@
 <view class="panel">
   <view class="nav-row">
     <view class="nav-title">花名册</view>
-    <view class="add" bindtap="openAddStudent">＋ 新增</view>
-  </view>
-
-  <view class="upload-zone" bindtap="importDemo">
-    <view class="t1">导入示例花名册</view>
-    <view class="t2">补齐示例学生，保留已有记录</view>
+    <view class="roster-actions">
+      <button class="roster-action import" bindtap="openImport">导入 Excel</button>
+      <button class="roster-action add" bindtap="openAddStudent">＋ 新增</button>
+    </view>
   </view>
 
   <view class="search">
-    <input class="search-input" placeholder="搜索姓名 / 学号" value="{{keyword}}" bindinput="onSearch" />
+    <input class="search-input" placeholder="搜索姓名" value="{{keyword}}" bindinput="onSearch" />
   </view>
 
   <view class="card pad">
@@ -18,12 +16,11 @@
       wx:for="{{students}}"
       wx:key="id"
       name="{{item.name}}"
-      meta="学号 {{item.studentNo}}"
       score="{{item.score}}"
       tone="{{item.tone}}"
       data-id="{{item.id}}"
       bind:tap="openScore"
     />
-    <view wx:if="{{!students.length}}" class="empty">暂无匹配学生</view>
+    <view wx:if="{{!students.length}}" class="empty">{{keyword ? '暂无匹配学生' : '暂无学生，可导入 Excel 或手动新增'}}</view>
   </view>
 </view>

@@ -43,3 +43,9 @@
   padding-bottom: calc(140rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
+
+.admin-empty {
+  color: var(--ink-55);
+  padding: 32rpx 28rpx;
+  text-align: center;
+}

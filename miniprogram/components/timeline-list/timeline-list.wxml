@@ -3,7 +3,7 @@
     <view class="tl-dot {{item.delta >= 0 ? 'up' : 'down'}}">{{item.delta >= 0 ? '+' : ''}}{{item.delta}}</view>
     <view class="tl-body">
       <view class="reason">{{item.reason}}</view>
-      <view class="when">{{item.when}} · {{item.operatorName}}</view>
+      <view class="when" wx:if="{{item.when || item.operatorName}}">{{item.when}}<text wx:if="{{item.operatorName}}">{{item.when ? ' · ' : ''}}{{item.operatorName}}</text></view>
     </view>
   </view>
 </view>

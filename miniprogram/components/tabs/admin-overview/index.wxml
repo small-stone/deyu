@@ -2,11 +2,10 @@
   <view class="nav-row">
     <view>
       <view class="nav-title">全校总览</view>
-      <view class="sub">{{school.yearLabel}}</view>
     </view>
   </view>
 
-  <view class="score-panel">
+  <view class="score-panel" wx:if="{{school.studentCount}}">
     <view class="top">
       <view class="who">全校平均德育分</view>
       <view class="cls">{{school.classCount}} 个班 · {{school.studentCount}} 人</view>
@@ -21,40 +20,49 @@
       <view class="mini"><view class="k">今日变动</view><view class="v">{{school.todayChanges}}</view></view>
     </view>
   </view>
+  <view class="card admin-empty" wx:else>
+    <view>暂无学生数据</view>
+    <view class="sub">{{school.classCount || 0}} 个班 · 0 人</view>
+  </view>
 
-  <view class="section-h">
-    <view class="section-title">低分关注</view>
-    <text class="more">全校</text>
-  </view>
-  <view class="card pad">
-    <student-row
-      wx:for="{{lowAttention}}"
-      wx:key="id"
-      name="{{item.name}}"
-      meta="{{item.meta}}"
-      score="{{item.score}}"
-      tone="{{item.tone}}"
-      data-id="{{item.studentId || item.id}}"
-      bind:tap="openStudent"
-    />
-  </view>
+  <block wx:if="{{school.studentCount}}">
+    <view class="section-h">
+      <view class="section-title">低分关注</view>
+      <text class="more">全校</text>
+    </view>
+    <view class="card pad" wx:if="{{lowAttention.length}}">
+      <student-row
+        wx:for="{{lowAttention}}"
+        wx:key="id"
+        name="{{item.name}}"
+        meta="{{item.meta}}"
+        score="{{item.score}}"
+        tone="{{item.tone}}"
+        data-id="{{item.studentId || item.id}}"
+        bind:tap="openStudent"
+      />
+    </view>
+    <view class="card admin-empty" wx:else>暂无低分关注</view>
+  </block>
 
   <view class="section-h">
     <view class="section-title">班级列表</view>
-    <view class="more" bindtap="goClasses">查看全部</view>
+    <view class="more" wx:if="{{classes.length}}" bindtap="goClasses">查看全部</view>
   </view>
-  <view class="card pad">
+  <view class="card pad" wx:if="{{classes.length}}">
     <student-row
       wx:for="{{classes}}"
       wx:key="id"
       name="{{item.name}}"
       avatar="{{item.name}}"
-      meta="{{item.teacherName}} · 均分 {{item.avg}}"
-      showHl="{{true}}"
+      meta="{{(item.teacherName ? item.teacherName + ' · ' : '') + (item.studentCount ? '均分 ' + item.avg : '暂无学生')}}"
+      showHl="{{item.studentCount > 0}}"
+      showScore="{{false}}"
       high="{{item.high}}"
       low="{{item.low}}"
       data-id="{{item.id}}"
       bind:tap="openClass"
     />
   </view>
+  <view class="card admin-empty" wx:else>暂无班级</view>
 </view>

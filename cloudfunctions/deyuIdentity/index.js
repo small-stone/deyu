@@ -1,13 +1,15 @@
 const crypto = require('crypto');
 const cloud = require('wx-server-sdk');
 const { parseContext } = require('@cloudbase/node-sdk');
+const { BUSINESS_ACTIONS, handleBusiness } = require('./business');
 
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
-const db = cloud.database();
+const db = cloud.database({ throwOnNotFound: false });
 const COLLECTION = 'deyu_users';
 const ROLES = ['parent', 'teacher', 'admin'];
 const WECHAT_SOURCES = ['wx_client', 'wx_devtools'];
+const MAX_USERNAME_LENGTH = 40;
 
 function getWechatIdentity(context) {
   try {
@@ -37,7 +39,8 @@ function allowedRoles(account) {
 function publicIdentity(account) {
   const roles = allowedRoles(account);
   const role = roles.includes(account.activeRole) ? account.activeRole : null;
-  return { ok: true, role, roles };
+  const username = typeof account.username === 'string' ? account.username.trim() : '';
+  return { ok: true, role, roles, username };
 }
 
 function deniedRole() {
@@ -56,6 +59,7 @@ async function getOrCreateAccount(accounts, identity) {
   const profile = Object.assign({}, identity, {
     roles: [],
     activeRole: null,
+    username: '',
     createdAt: db.serverDate(),
   });
   try {
@@ -75,12 +79,17 @@ exports.main = async (event, context) => {
     return { ok: false, code: 'LOGIN_REQUIRED', message: '无法识别微信账号，请重新进入小程序' };
   }
 
-  const { action, role } = event || {};
-  if (action !== 'login' && action !== 'setRole') {
+  const { action, role, username: requestedUsername } = event || {};
+  const businessAction = BUSINESS_ACTIONS.includes(action);
+  if (!businessAction && action !== 'login' && action !== 'setRole' && action !== 'setUsername') {
     return { ok: false, code: 'INVALID_ACTION', message: '无效的身份请求' };
   }
   if (action === 'setRole' && (typeof role !== 'string' || !ROLES.includes(role))) {
     return { ok: false, code: 'INVALID_ROLE', message: '请选择有效身份' };
+  }
+  const username = typeof requestedUsername === 'string' ? requestedUsername.trim() : '';
+  if (action === 'setUsername' && (!username || Array.from(username).length > MAX_USERNAME_LENGTH)) {
+    return { ok: false, code: 'INVALID_USERNAME', message: '请输入 1 至 40 个字符的微信昵称' };
   }
 
   const _id = crypto.createHash('sha256').update(JSON.stringify([appid, openid])).digest('hex').slice(0, 32);
@@ -89,7 +98,16 @@ exports.main = async (event, context) => {
   try {
     const accounts = db.collection(COLLECTION);
     const account = await getOrCreateAccount(accounts, identity);
+    if (businessAction) return await handleBusiness({ db, identity, account, allowedRoles }, event);
     if (action === 'login') return publicIdentity(account);
+    if (action === 'setUsername') {
+      await accounts.where(identity).update({ data: { username, updatedAt: db.serverDate() } });
+      const saved = await getAccount(accounts, identity);
+      if (!saved || saved.username !== username) {
+        return { ok: false, code: 'USERNAME_SAVE_ERROR', message: '暂时无法保存昵称，请稍后重试' };
+      }
+      return publicIdentity(saved);
+    }
     if (!allowedRoles(account).includes(role)) return deniedRole();
 
     // Check grants in the write query in case an operator revoked this role concurrently.
@@ -106,6 +124,9 @@ exports.main = async (event, context) => {
     return publicIdentity(Object.assign({}, account, { activeRole: role }));
   } catch (error) {
     console.error('deyuIdentity database error', error.errCode || error.code || 'UNKNOWN');
+    if (businessAction) {
+      return { ok: false, code: 'BUSINESS_STORAGE_ERROR', message: '暂时无法读取或保存班级数据，请稍后重试' };
+    }
     return { ok: false, code: 'IDENTITY_STORAGE_ERROR', message: '暂时无法读取或保存身份，请稍后重试' };
   }
 };

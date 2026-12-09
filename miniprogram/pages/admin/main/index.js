@@ -27,6 +27,10 @@ Page({
       return;
     }
     if (wx.hideHomeButton) wx.hideHomeButton();
+    app.refreshBusiness().then((updated) => {
+      const { tab } = this.data;
+      if (updated && tab !== 'profile') this.selectComponent(`#admin-${tab}`)?.refresh();
+    });
   },
 
   onTabChange(e) {

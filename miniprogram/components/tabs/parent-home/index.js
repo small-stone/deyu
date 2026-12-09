@@ -1,4 +1,4 @@
-const store = require('../../../data/demo-store');
+const store = require('../../../data/store');
 
 Component({
   options: {
@@ -38,16 +38,14 @@ Component({
       const selected = store.getSelectedChild();
       const child = (selected && children.find((item) => item.id === selected.id)) || children[0];
       if (!child) {
-        this.setData({ children: [], selectedId: '', child: null, recent: [] });
+        this.setData({ children: [], selectedId: '', child: null, className: '', termDelta: 0, rank: '—', recent: [] });
         return;
       }
       store.setSelectedChild(child.id);
       const cls = store.getClass(child.classId);
       const logs = store.getLogsForStudent(child.id).slice(0, 3);
       const termDelta = Math.round((child.score - 60) * 10) / 10;
-      const rank = cls
-        ? 1 + store.getStudentsByClass(cls.id).filter((student) => student.score > child.score).length
-        : null;
+      const rank = Number.isInteger(child.classRank) && child.classRank > 0 ? child.classRank : null;
       this.setData({
         children,
         selectedId: child.id,

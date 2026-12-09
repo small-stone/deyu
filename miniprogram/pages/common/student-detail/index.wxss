@@ -69,6 +69,14 @@
   text-align: center;
 }
 
+.binding-entry {
+  margin-bottom: 20rpx;
+}
+
+.binding-form {
+  display: block;
+}
+
 .comment-block {
   margin: 0 0 20rpx;
   padding: 28rpx;
@@ -104,12 +112,15 @@
   color: rgba(27, 46, 42, 0.82);
 }
 
-.comment-actions {
+.comment-actions,
+.binding-actions {
   margin-top: 20rpx;
   gap: 16rpx;
 }
 
-.comment-actions .btn {
+.comment-actions .btn,
+.binding-actions .btn,
+.binding-entry > .btn {
   flex: 1;
   height: 64rpx;
   border-radius: 16rpx;

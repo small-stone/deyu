@@ -7,7 +7,7 @@
       <admin-rank id="admin-rank" active="{{tab === 'rank'}}" />
     </view>
     <view hidden="{{tab !== 'classes'}}" wx:if="{{visited.classes}}">
-      <admin-classes active="{{tab === 'classes'}}" />
+      <admin-classes id="admin-classes" active="{{tab === 'classes'}}" />
     </view>
     <view hidden="{{tab !== 'profile'}}" wx:if="{{visited.profile}}">
       <app-profile active="{{tab === 'profile'}}" role="admin" />

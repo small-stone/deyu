@@ -1,5 +1,5 @@
-const store = require('./data/demo-store');
-const { requestIdentity } = require('./services/identity');
+const store = require('./data/store');
+const { requestIdentity, requestBusiness } = require('./services/identity');
 
 const welcomeUrl = '/pages/welcome/index';
 const roleHomes = {
@@ -7,14 +7,37 @@ const roleHomes = {
   teacher: '/pages/teacher/main/index',
   admin: '/pages/admin/main/index',
 };
+const teacherWrites = ['addStudent', 'applyClassImport', 'adjustScore', 'setSemesterComment', 'setStudentIdNumber'];
+const savedBusinessKeys = ['classes', 'students', 'logs', 'parentBindings'];
+
+function unpackBusiness(result, role) {
+  if (result.role !== role || !result.business || !savedBusinessKeys.every((key) => Array.isArray(result.business[key]))) {
+    throw new Error('班级数据格式异常，请重试');
+  }
+  return result.business;
+}
+
+async function submitBusiness(action, role, payload) {
+  try {
+    return await requestBusiness(action, role, payload);
+  } catch (error) {
+    if (error.code !== 'BUSINESS_TRANSPORT_ERROR') throw error;
+    return requestBusiness(action, role, payload);
+  }
+}
+
+function prepareTeacherWrite(action, args, username) {
+  const before = store.snapshotBusiness();
+  try {
+    const result = action === 'adjustScore' ? store.adjustScore(...args, username) : store[action](...args);
+    return { result, after: result.ok ? store.snapshotBusiness() : null };
+  } finally {
+    store.replaceBusiness(before);
+  }
+}
 
 function teacherEntry() {
-  const { teacherMode, currentClassId } = store.getState();
-  if (teacherMode === 'empty') {
-    if (!currentClassId) return '/pages/teacher/setup-class/index';
-    if (!store.getStudentsByClass(currentClassId).length) return '/pages/teacher/setup-roster/index';
-  }
-  return roleHomes.teacher;
+  return store.getCurrentTeacherClass() ? roleHomes.teacher : '/pages/teacher/setup-class/index';
 }
 
 App({
@@ -43,12 +66,29 @@ App({
   },
 
   chooseRole(role) {
-    return requestIdentity('setRole', role).then((identity) => this.rememberIdentity(identity));
+    if (this.businessWriting) return Promise.reject(new Error('正在保存，请稍后切换身份'));
+    return requestIdentity('setRole', { role }).then((identity) => this.rememberIdentity(identity));
+  },
+
+  saveUsername(username) {
+    return requestIdentity('setUsername', { username }).then((identity) => {
+      const previousRole = this.getRole();
+      this.rememberIdentity(identity);
+      if (previousRole && !this.getRole()) this.openRoot(welcomeUrl);
+      return identity;
+    });
   },
 
   rememberIdentity(identity) {
     this.globalData.identity = identity;
-    if (!identity.roles.includes(this.getRole())) this.globalData.currentRole = null;
+    const role = this.getRole();
+    if (role && (identity.role !== role || !identity.roles.includes(role))) {
+      this.globalData.currentRole = null;
+      store.replaceBusiness(null);
+    } else if (role === 'teacher') {
+      const cls = store.getCurrentTeacherClass();
+      if (cls) cls.teacherName = identity.username;
+    }
     return identity;
   },
 
@@ -86,28 +126,125 @@ App({
     });
   },
 
-  enterRole(role) {
+  async enterRole(role) {
     const { identity } = this.globalData;
     if (!identity || identity.role !== role || !identity.roles.includes(role)) return false;
+    this.businessRefresh = null;
+    const business = unpackBusiness(await requestBusiness('loadBusiness', role), role);
+    if (this.globalData.identity.role !== role) return false;
+    store.replaceBusiness(business);
+    this.businessLoadedAt = Date.now();
     this.globalData.currentRole = role;
     this.openRoot(role === 'teacher' ? teacherEntry() : roleHomes[role]);
     return true;
   },
 
+  refreshBusiness() {
+    const role = this.getRole();
+    if (!role || this.businessWriting || Date.now() - this.businessLoadedAt < 1000) return Promise.resolve(false);
+    if (this.businessRefresh?.role === role) return this.businessRefresh.promise;
+
+    const refresh = { role };
+    refresh.promise = requestBusiness('loadBusiness', role).then((response) => {
+      if (this.businessRefresh !== refresh || this.getRole() !== role) return false;
+      const business = unpackBusiness(response, role);
+      store.replaceBusiness(business);
+      this.businessLoadedAt = Date.now();
+      if (role === 'teacher' && !business.currentClassId) {
+        const pages = getCurrentPages();
+        if (pages[pages.length - 1]?.route !== 'pages/teacher/setup-class/index') {
+          this.openRoot('/pages/teacher/setup-class/index');
+        }
+      }
+      return true;
+    }).catch((error) => {
+      if (this.businessRefresh === refresh && this.getRole() === role && error.code === 'ROLE_FORBIDDEN') {
+        this.globalData.currentRole = null;
+        store.replaceBusiness(null);
+        this.openRoot(welcomeUrl);
+      }
+      return false;
+    }).finally(() => {
+      if (this.businessRefresh === refresh) this.businessRefresh = null;
+    });
+    this.businessRefresh = refresh;
+    return refresh.promise;
+  },
+
+  async writeBusiness(action, ...args) {
+    const role = this.getRole();
+    const { identity } = this.globalData;
+    if (!role || identity?.role !== role) return { ok: false, message: '请重新登录后再试' };
+    if (this.businessWriting) return { ok: false, message: '正在保存，请稍后重试' };
+    this.businessWriting = true;
+    this.businessRefresh = null;
+    try {
+      if (role === 'parent' && action === 'bindChild') {
+        const [name, idNumber] = args;
+        const response = await submitBusiness('bindStudent', role, { name, idNumber });
+        store.replaceBusiness(unpackBusiness(response, role));
+        if (response.studentId) store.setSelectedChild(response.studentId);
+        return { ok: true };
+      }
+      if (role !== 'teacher') return { ok: false, message: '当前身份无法修改班级数据' };
+      if (action === 'createClass') {
+        const response = await submitBusiness(action, role, { name: args[0] });
+        const cls = response.class;
+        const business = cls.revision === 0
+          ? { currentClassId: cls.id, classes: [cls], students: [], logs: [], parentBindings: [] }
+          : unpackBusiness(await requestBusiness('loadBusiness', role), role);
+        store.replaceBusiness(business);
+        return { ok: true, class: cls };
+      }
+      if (!teacherWrites.includes(action)) return { ok: false, message: '无效的班级操作' };
+      const cls = store.getCurrentTeacherClass();
+      if (!cls) return { ok: false, message: '请先创建班级' };
+      const { result, after } = prepareTeacherWrite(action, args, identity.username);
+      if (!result.ok) return result;
+
+      const mutationId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+      const response = await submitBusiness('saveClass', role, {
+        classId: cls.id,
+        revision: cls.revision,
+        students: after.students,
+        logs: after.logs,
+        mutationId,
+      });
+      after.classes = [response.class];
+      for (const student of after.students) {
+        if (!student.idNumber) continue;
+        delete student.idNumber;
+        student.hasIdNumber = true;
+      }
+      if (result.student?.idNumber) {
+        delete result.student.idNumber;
+        result.student.hasIdNumber = true;
+      }
+      store.replaceBusiness(after);
+      return result;
+    } catch (error) {
+      if (error.code === 'ROLE_FORBIDDEN') {
+        this.globalData.currentRole = null;
+        store.replaceBusiness(null);
+        this.openRoot(welcomeUrl);
+      } else if (error.code === 'BUSINESS_CONFLICT') {
+        try {
+          const business = unpackBusiness(await requestBusiness('loadBusiness', role), role);
+          store.replaceBusiness(business);
+          if (role === 'teacher' && !business.currentClassId) this.openRoot('/pages/teacher/setup-class/index');
+        } catch (_) {
+          // Keep the last visible copy if the latest version cannot be loaded.
+        }
+      }
+      return { ok: false, message: error.message || '保存失败，请重试' };
+    } finally {
+      this.businessWriting = false;
+    }
+  },
+
   switchRole() {
     if (this.getRole()) this.openPage(`${welcomeUrl}?chooseRole=1`);
     else this.openRoot(welcomeUrl);
-  },
-
-  resetTeacherEmptyDemo() {
-    if (!this.requireRole('teacher')) return;
-    store.resetTeacherEmpty();
-    this.enterRole('teacher');
-  },
-
-  reseedDemo() {
-    store.reseedReady();
-    wx.showToast({ title: '已重置演示数据', icon: 'none' });
   },
 
   store,

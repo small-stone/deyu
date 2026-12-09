@@ -1,5 +1,5 @@
 const app = getApp();
-const store = require('../../../data/demo-store');
+const store = require('../../../data/store');
 
 // Legacy route: redirect to the shared student-detail page.
 Page({

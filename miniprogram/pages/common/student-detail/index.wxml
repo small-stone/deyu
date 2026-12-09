@@ -7,7 +7,7 @@
       <view class="avatar {{tone}}">{{student.name[0]}}</view>
       <view class="mid">
         <view class="name">{{student.name}}</view>
-        <view class="meta-t">{{className ? className + ' · ' : ''}}学号 {{studentNo}}</view>
+        <view class="meta-t" wx:if="{{className}}">{{className}}</view>
       </view>
     </view>
     <view class="score-col">
@@ -17,6 +17,20 @@
         <text class="score-grade">{{grade}}</text>
       </view>
     </view>
+  </view>
+
+  <view class="binding-entry" wx:if="{{isTeacher && !bindingIdConfigured}}">
+    <view class="card" wx:if="{{bindingFormOpen}}">
+      <form class="binding-form" bindsubmit="saveBindingId">
+        <label class="field-label" for="binding-id-number">家长绑定身份证号</label>
+        <input class="input" id="binding-id-number" name="idNumber" password="{{true}}" maxlength="18" placeholder="请输入学生身份证号" />
+        <view class="btn-row binding-actions">
+          <button class="btn btn-ghost" bindtap="closeBindingForm">取消</button>
+          <button class="btn btn-primary" form-type="submit">保存身份证号</button>
+        </view>
+      </form>
+    </view>
+    <button class="btn btn-ghost" wx:else bindtap="openBindingForm" disabled="{{savingBindingId}}">{{savingBindingId ? '正在保存…' : '录入家长绑定证件号'}}</button>
   </view>
 
   <view class="card comment-block" wx:if="{{showCommentBlock}}">
@@ -29,8 +43,8 @@
     </view>
     <view class="comment-body" wx:elif="{{comment}}">{{comment}}</view>
     <view class="btn-row comment-actions" wx:if="{{isTeacher}}">
-      <view class="btn btn-ghost" wx:if="{{comment}}" bindtap="regenerateComment">重新生成</view>
-      <view class="btn btn-primary" wx:if="{{!comment}}" bindtap="generateComment">生成学期评语</view>
+      <view class="btn btn-ghost" wx:if="{{comment}}" bindtap="regenerateComment">{{savingComment ? '正在保存…' : '重新生成'}}</view>
+      <view class="btn btn-primary" wx:if="{{!comment}}" bindtap="generateComment">{{savingComment ? '正在保存…' : '生成学期评语'}}</view>
       <view class="btn btn-primary" wx:else bindtap="copyComment">复制</view>
     </view>
   </view>

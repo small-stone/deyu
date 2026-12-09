@@ -6,25 +6,17 @@
     </view>
   </view>
 
+  <username-editor
+    username="{{username}}"
+    bind:saved="onUsernameSaved"
+    bind:savingchange="onUsernameSavingChange"
+  />
+
   <view class="card profile-card">
     <view class="row" bindtap="switchRole">
       <view>
         <view class="name">切换身份</view>
         <view class="meta-t">选择此微信账号已开通的身份</view>
-      </view>
-      <view class="arrow">›</view>
-    </view>
-    <view class="row" wx:if="{{role === 'teacher'}}" bindtap="resetEmpty">
-      <view>
-        <view class="name">演示空班级引导</view>
-        <view class="meta-t">重置为无班级，进入创建班级流程</view>
-      </view>
-      <view class="arrow">›</view>
-    </view>
-    <view class="row" bindtap="reseed">
-      <view>
-        <view class="name">恢复演示数据</view>
-        <view class="meta-t">重新载入设计稿示例数据</view>
       </view>
       <view class="arrow">›</view>
     </view>

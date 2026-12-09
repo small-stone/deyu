@@ -26,9 +26,6 @@
   letter-spacing: 2rpx;
 }
 
-.hint {
-  text-align: center;
-  margin-top: 24rpx;
-  font-size: 22rpx;
-  color: rgba(27, 46, 42, 0.35);
+.switch-role {
+  margin-top: 18rpx;
 }

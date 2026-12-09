@@ -1,1 +1,6 @@
-/* parent home uses global styles */
+.empty {
+  padding: 32rpx;
+  color: var(--ink-55);
+  font-size: 26rpx;
+  text-align: center;
+}

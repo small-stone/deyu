@@ -1,10 +1,10 @@
 <view class="shell" wx:if="{{authorized}}">
   <view class="body">
     <view hidden="{{tab !== 'home'}}" wx:if="{{visited.home}}">
-      <teacher-home active="{{tab === 'home'}}" bind:switchtab="onSwitchTab" />
+      <teacher-home id="teacher-home" active="{{tab === 'home'}}" bind:switchtab="onSwitchTab" />
     </view>
     <view hidden="{{tab !== 'students'}}" wx:if="{{visited.students}}">
-      <teacher-roster active="{{tab === 'students'}}" />
+      <teacher-roster id="teacher-roster" active="{{tab === 'students'}}" />
     </view>
     <view hidden="{{tab !== 'board'}}" wx:if="{{visited.board}}">
       <teacher-board id="teacher-board" active="{{tab === 'board'}}" />

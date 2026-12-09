@@ -1,0 +1,54 @@
+<view class="page no-tab import-page {{preview ? 'with-preview' : ''}}" wx:if="{{authorized}}">
+  <view class="card file-card">
+    <view class="class-label">当前班级</view>
+    <view class="class-name">{{className}}</view>
+    <view class="file-instructions" wx:if="{{!fileName}}">从微信聊天记录选择带学生个人考核表的 .xlsx 文件。选好后先预览，再确认导入。</view>
+    <view class="file-name" wx:else>{{fileName}}</view>
+    <button class="btn {{fileName ? 'btn-ghost' : 'btn-primary'}} file-button" bindtap="chooseFile" loading="{{reading}}" disabled="{{reading || importing}}">{{fileName ? '重新选择文件' : '选择 Excel 文件'}}</button>
+  </view>
+
+  <view class="feedback error" wx:if="{{error}}" aria-role="alert">{{error}}</view>
+
+  <block wx:if="{{preview}}">
+    <view class="section-h"><view class="section-title">导入预览</view></view>
+    <view class="preview-metrics">
+      <view class="card metric"><text class="metric-value">{{preview.counts.newStudents}}</text><text class="metric-label">新增学生</text></view>
+      <view class="card metric"><text class="metric-value">{{preview.counts.existingStudents}}</text><text class="metric-label">匹配学生</text></view>
+      <view class="card metric"><text class="metric-value">{{preview.counts.newRecords}}</text><text class="metric-label">新增记分</text></view>
+      <view class="card metric"><text class="metric-value">{{preview.counts.duplicateRecords}}</text><text class="metric-label">已导入记录</text></view>
+    </view>
+
+    <view class="card notes" wx:if="{{preview.sourceSheets.rules || preview.warnings.length}}">
+      <view wx:if="{{preview.sourceSheets.rules}}">工作簿中的考核办法和项目说明用于参考。</view>
+      <view wx:for="{{preview.warnings}}" wx:key="index" class="warning">{{item.message}}</view>
+    </view>
+
+    <view class="section-h"><view class="section-title">学生与原表明细</view></view>
+    <view class="card student-list">
+      <block wx:for="{{preview.students}}" wx:key="index">
+        <button class="student-preview" bindtap="toggleRecords" data-index="{{item.index}}" aria-expanded="{{expandedIndex === item.index}}">
+          <view class="student-preview-info">
+            <view class="student-preview-name">{{item.name}}</view>
+            <view class="secondary">{{item.recordCount}} 条</view>
+          </view>
+          <text class="tag">{{item.state === 'new' ? '新增' : '已匹配'}}</text>
+          <text class="secondary" aria-hidden="true">{{expandedIndex === item.index ? '−' : '＋'}}</text>
+        </button>
+        <view wx:if="{{expandedIndex === item.index}}" class="student-records">
+          <view wx:if="{{!expandedRecords.length}}" class="secondary">原表暂无记分</view>
+          <view wx:for="{{expandedRecords}}" wx:key="sourceKey" wx:for-item="record" class="preview-record">
+            <view class="record-detail">
+              <view>{{record.reason}}</view>
+              <view class="secondary" wx:if="{{record.dateAt !== null}}">{{record.dateText}}</view>
+            </view>
+            <text class="record-score {{record.delta < 0 ? 'negative' : ''}}">{{record.delta > 0 ? '+' : ''}}{{record.delta}}</text>
+          </view>
+        </view>
+      </block>
+    </view>
+
+    <view class="import-footer">
+      <button class="btn btn-primary" bindtap="confirmImport" loading="{{importing}}" disabled="{{reading || importing || !preview.hasChanges}}">{{preview.hasChanges ? '确认导入到当前班级' : '没有待导入的数据'}}</button>
+    </view>
+  </block>
+</view>

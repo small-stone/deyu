@@ -2,7 +2,7 @@
   <view class="nav-row">
     <view>
       <view class="nav-title">{{className}}</view>
-      <view class="sub">{{teacherName}} · {{studentCount}} 名学生</view>
+      <view class="sub">{{studentCount}} 名学生</view>
     </view>
   </view>
 
@@ -25,23 +25,13 @@
         bind:tap="goStudent"
       />
     </block>
-    <view wx:else class="empty">暂无学生，请先导入花名册</view>
+    <view wx:else class="empty">暂无学生，请先在花名册添加</view>
   </view>
 
   <view class="section-h">
     <view class="section-title">快捷操作</view>
   </view>
   <view class="action-grid">
-    <view class="act a1" bindtap="showAttendanceRequired">
-      <view class="ai">到</view>
-      <view class="at">本月未迟到所有学生+2分</view>
-      <view class="ad">需接入考勤</view>
-    </view>
-    <view class="act a2" bindtap="showAttendanceRequired">
-      <view class="ai">操</view>
-      <view class="at">本月所有跑操全勤+2分</view>
-      <view class="ad">需接入考勤</view>
-    </view>
     <view class="act a3" bindtap="goBoard">
       <view class="ai">榜</view>
       <view class="at">排名看板</view>
@@ -50,7 +40,7 @@
     <view class="act a4" bindtap="goRoster">
       <view class="ai">搜</view>
       <view class="at">搜学生</view>
-      <view class="ad">姓名 / 学号</view>
+      <view class="ad">按姓名搜索</view>
     </view>
   </view>
 </view>

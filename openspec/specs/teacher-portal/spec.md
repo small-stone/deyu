@@ -2,56 +2,52 @@
 
 ## Purpose
 
-Supports the teacher demo path: empty-state class setup and roster upload, ready class home, roster list, score adjust form, and class ranking board with mock data.
+Supports class creation, manual roster entry, the class home, roster search, score adjustment, and the class ranking board for a teacher's assigned class. Class data is saved in the cloud.
 
 ## Requirements
 
 ### Requirement: Empty-state create class
-When the demo teacher has no class, the teacher portal SHALL show a create-class guide requiring a class code before other management features.
+When the teacher has no class, the teacher portal SHALL show a create-class guide requiring a class code before class management features become available.
 
 #### Scenario: Teacher with no class
-- **WHEN** the demo teacher context is set to empty (no class)
-- **THEN** the system shows the create-class screen (S05a) and MUST NOT present the ready class home as the primary entry
+- **WHEN** the teacher has no assigned class
+- **THEN** the system shows the create-class screen
 
 #### Scenario: Submit create class
-- **WHEN** the teacher submits a class code (e.g. 352) on the create-class screen
-- **THEN** the system advances to the upload-roster empty state for that class in local demo state
+- **WHEN** the teacher submits a valid class code
+- **THEN** the system creates the class and opens its roster tab
 
-### Requirement: Empty-state upload roster
-When the demo teacher has a class with zero students, the teacher portal SHALL show an upload-roster guide with import, manual add, and skip actions.
+### Requirement: Empty roster and first student
+When a class has zero students, the roster SHALL show an empty state and allow the teacher to add a student manually.
 
 #### Scenario: Class with zero students
-- **WHEN** the demo teacher has a class and student count is 0
-- **THEN** the system shows the upload-roster screen (S05b)
+- **WHEN** the teacher opens a newly created class roster
+- **THEN** the roster shows no students and offers an add entry
 
-#### Scenario: Skip upload
-- **WHEN** the teacher chooses to skip roster upload
-- **THEN** the system enters the ready class home in empty-student mode and score-adjust entry remains disabled or explains that students must be added first
+#### Scenario: Add a student manually
+- **WHEN** the teacher saves a valid student name
+- **THEN** one student is added to the current class and appears in the roster
 
-#### Scenario: Import or manual add in demo
-- **WHEN** the teacher completes import or manual add using demo actions
-- **THEN** the system populates mock students and navigates to the ready class home
+### Requirement: Class home
+The teacher portal SHALL show the current class with its average, today's changes, high and low scores, a student attention list, and shortcuts to the roster and board. The class home SHALL represent an empty class without numeric averages or extrema.
 
-### Requirement: Ready class home
-The teacher portal SHALL show a ready class home with class stats (average, today changes, high/low), attention list, and shortcuts to roster, score adjust, board, and search, using design mock figures for class 352 when seeded.
-
-#### Scenario: Enter ready home with seeded data
-- **WHEN** the teacher has class 352 with seeded students
-- **THEN** the system shows home (S05) with mock stats including high 96 (林晓) and low -5 (王小明)
+#### Scenario: Enter the home of a class with students
+- **WHEN** the teacher opens the class home after recording students or adjusting scores
+- **THEN** the system shows the current student count and score statistics for that class
 
 ### Requirement: Roster management screen
-The teacher portal SHALL provide a roster screen with upload zone UI, search field, student list (name, student number, score coloring), and add entry. Each student's avatar and score numeral MUST use that student's semester grade color.
+The teacher portal SHALL provide a roster screen with name search, a student list showing names and scores, and a manual add entry. Each student's avatar and score numeral MUST use that student's semester grade color. Excel import SHALL match on student names and stop when duplicate names make the match ambiguous.
 
 #### Scenario: Open roster
 - **WHEN** the teacher opens 花名册
-- **THEN** the system shows the roster screen (S06) with mock students including both high and negative scores
+- **THEN** the system shows the students currently recorded in the class
 
 #### Scenario: Roster colors follow grades
 - **WHEN** the roster includes a student at 96, a student at 86, and a student below 0
 - **THEN** their avatars and score numerals use `#7C9A48`, `#4E947C`, and `#C17C74` respectively
 
 ### Requirement: Score adjust screen
-The teacher portal SHALL provide a score adjust flow: selected student, add/deduct mode, a mode-specific preset list placed above the amount field, a positive amount, a required reason, and confirm that updates the local demo score and log. Add mode MUST list only these presets, in this order: 月内无迟到早退 +2, 月内跑操全勤 +2, 积极劳动 +0.1, 文明宿舍 +1. Deduct mode MUST list only these presets, in this order: 跑操课间操缺勤 -2, 迟到早退 -1, 旷课 -2, 集体活动缺席 -2, 上课睡觉 -1, 乱扔垃圾 -2, 卫生不合格 -1. The screen MUST NOT list 助人为乐, 值日优秀, 拾金不昧, 迟到, or 课堂违纪. Tapping a preset MUST write its absolute value into the amount and its name into the reason, replacing any previous preset fill. The teacher MUST still be able to edit the amount and reason before confirm. Switching mode MUST clear the selected preset, the amount, and the reason. Opening the screen MUST start with no preset selected and with empty amount and reason. The amount field SHALL accept positive numbers with at most one decimal place; stored score and log delta MUST keep one-decimal precision. A preset name SHALL be a valid reason even when it is shorter than 4 characters. A hand-typed reason that is not a preset name MUST contain at least 4 characters.
+The teacher portal SHALL provide a score adjust flow: selected student, add/deduct mode, a mode-specific preset list placed above the amount field, a positive amount, a required reason, and confirmation that saves the updated score and new log together in the cloud. Add mode MUST list only these presets, in this order: 月内无迟到早退 +2, 月内跑操全勤 +2, 积极劳动 +0.1, 文明宿舍 +1. Deduct mode MUST list only these presets, in this order: 跑操课间操缺勤 -2, 迟到早退 -1, 旷课 -2, 集体活动缺席 -2, 上课睡觉 -1, 乱扔垃圾 -2, 卫生不合格 -1. The screen MUST NOT list 助人为乐, 值日优秀, 拾金不昧, 迟到, or 课堂违纪. Tapping a preset MUST write its absolute value into the amount and its name into the reason, replacing any previous preset fill. The teacher MUST still be able to edit the amount and reason before confirm. Switching mode MUST clear the selected preset, the amount, and the reason. Opening the screen MUST start with no preset selected and with empty amount and reason. The amount field SHALL accept positive numbers with at most one decimal place; stored score and log delta MUST keep one-decimal precision. A preset name SHALL be a valid reason even when it is shorter than 4 characters. A hand-typed reason that is not a preset name MUST contain at least 4 characters.
 
 #### Scenario: Add mode lists only add presets
 - **WHEN** the teacher opens score adjust in add mode
@@ -103,20 +99,24 @@ The teacher portal SHALL provide a score adjust flow: selected student, add/dedu
 
 #### Scenario: Submit deduct with reason
 - **WHEN** the teacher selects a student, chooses deduct, enters an amount and a reason of at least 4 characters, and confirms
-- **THEN** the system updates that student's local score, appends a score log, and shows success feedback
+- **THEN** the system saves the student's updated score and new score log together and shows success feedback
 
 ### Requirement: Class ranking board
-The teacher portal SHALL show a class board with extremum cards, a five-column student distribution chart labeled 极差(&lt;0), 不及格(0-60), 及格(60-75), 良好(75-90), and 优秀(&gt;90), and a ranked list with medal styling for top places. Counts MUST stay above the bars. Text under the bars MUST be those labels. Each column MUST use that grade's color.
+The teacher portal SHALL show a class board with extremum cards, a five-column student distribution chart labeled 极差(&lt;0), 不及格(0-60), 及格(60-75), 良好(75-90), and 优秀(≥90), and a ranked list with medal styling for top places. Counts MUST stay above the bars. Text under the bars MUST be those labels. Each column MUST use that grade's color.
 
 #### Scenario: Open class board
 - **WHEN** the teacher opens 看板
-- **THEN** the system shows the class board (S08) driven by mock class students, with grade names and score ranges under the distribution bars
+- **THEN** the board counts grades from the current class roster and shows grade names and score ranges under the distribution bars
+
+#### Scenario: Open a board without students
+- **WHEN** the teacher opens the board for a class with an empty roster
+- **THEN** the board shows that there is no ranking and displays no numeric highest or lowest score
 
 ### Requirement: Teacher tab navigation
-The teacher portal SHALL expose bottom navigation among 本班, 学生, 看板, and a lightweight profile placeholder when in ready mode.
+The teacher portal SHALL expose bottom navigation among 本班, 学生, 看板, and 我的 after class creation.
 
 #### Scenario: Switch teacher tabs
-- **WHEN** the teacher taps a bottom tab in ready mode
+- **WHEN** the teacher taps a bottom tab after class creation
 - **THEN** the system shows the corresponding teacher screen
 
 ### Requirement: Personal score color on the class board
@@ -170,13 +170,9 @@ The score adjust screen SHALL provide a 「查看详情」 control that opens th
 - **WHEN** the teacher taps 「查看详情」 on the score adjust screen for a selected student
 - **THEN** the system navigates to student detail for that student where the teacher can generate a semester comment
 
-### Requirement: Demo boards for classes other than 352
-Each seeded class other than 352 SHALL have its own demo roster and a non-empty five-grade distribution counted from that roster. The class high and low names MUST be students on that roster. Class 352's seeded student scores MUST stay unchanged, including 林晓 at 96 and 王小明 at -5. Class 352's distribution MUST use the five grade labels, MUST keep a 极差 count of 1, and MUST keep a total count of 42 rather than collapsing to the named roster.
+### Requirement: Class board uses only class roster records
+The class board SHALL compute its extrema, distribution, and lists from the selected class roster. Ranked students MUST belong to that class, and the five distribution counts MUST total the class roster size.
 
-#### Scenario: Open a class other than 352
-- **WHEN** the class board is opened for 351, 443, 551, or 244
-- **THEN** the board shows five grade columns counted from that class roster, and both the high list and the low list include named students from that class
-
-#### Scenario: Class 352 scores stay seeded
-- **WHEN** the class board is opened for 352
-- **THEN** the high score is still 林晓 at 96, the low score is still 王小明 at -5, and the distribution is five grade columns totaling 42 with one student in 极差
+#### Scenario: Class board reflects a newly recorded score
+- **WHEN** the teacher adjusts a student's score and opens the class board
+- **THEN** the selected class's results reflect the new score and include only its own students

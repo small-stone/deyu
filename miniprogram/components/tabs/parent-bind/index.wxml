@@ -6,18 +6,13 @@
 
   <view class="field">
     <view class="field-label">学生姓名</view>
-    <input class="input" placeholder="如：陈一诺" value="{{name}}" bindinput="onName" />
+    <input class="input" placeholder="请输入学生姓名" value="{{name}}" bindinput="onName" disabled="{{submitting}}" />
   </view>
   <view class="field">
     <view class="field-label">身份证号</view>
-    <input class="input" placeholder="请输入身份证号" value="{{idNumber}}" bindinput="onId" />
+    <input class="input" placeholder="请输入身份证号" value="{{idNumber}}" bindinput="onId" maxlength="18" disabled="{{submitting}}" />
   </view>
 
-  <view class="btn btn-primary" bindtap="submit">确认绑定</view>
-
-  <view class="tip card" style="margin-top:28rpx">
-    <view class="name">演示提示</view>
-    <view class="meta-t">可试绑「周子轩」，演示证件号 000000201801010000。</view>
-  </view>
+  <view class="btn btn-primary" bindtap="submit">{{submitting ? '正在绑定…' : '确认绑定'}}</view>
 
 </view>

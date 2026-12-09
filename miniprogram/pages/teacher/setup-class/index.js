@@ -1,35 +1,50 @@
 const app = getApp();
-const store = require('../../../data/demo-store');
 
 Page({
   data: {
     authorized: false,
-    className: '352',
+    className: '',
     submitting: false,
   },
 
   onShow() {
-    this.setData({ authorized: app.requireRole('teacher') });
+    const authorized = app.requireRole('teacher');
+    this.setData({ authorized });
+    if (!authorized) return;
+    app.refreshBusiness().then((updated) => {
+      if (updated && !this.unloaded && app.store.getCurrentTeacherClass()) app.openRoot('/pages/teacher/main/index');
+    });
+  },
+
+  onUnload() {
+    this.unloaded = true;
   },
 
   onInput(e) {
     this.setData({ className: e.detail.value });
   },
 
-  submit() {
+  switchRole() {
+    if (this.data.authorized && !this.data.submitting) app.switchRole();
+  },
+
+  async submit() {
     if (!this.data.authorized || this.data.submitting) return;
     const name = (this.data.className || '').trim();
     if (!name) {
       wx.showToast({ title: '请填写班级编号', icon: 'none' });
       return;
     }
-    if (!store.createClass(name)) {
-      wx.showToast({ title: '该班级编号已存在', icon: 'none' });
+    this.setData({ submitting: true });
+    const result = await app.writeBusiness('createClass', name);
+    if (this.unloaded) return;
+    if (!result.ok) {
+      this.setData({ submitting: false });
+      wx.showToast({ title: result.message || '创建班级失败', icon: 'none' });
       return;
     }
-    this.setData({ submitting: true });
-    wx.redirectTo({
-      url: '/pages/teacher/setup-roster/index',
+    wx.reLaunch({
+      url: '/pages/teacher/main/index?tab=students',
       fail: () => this.setData({ submitting: false }),
     });
   },

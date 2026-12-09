@@ -2,21 +2,21 @@
   <view class="nav-row">
     <view>
       <view class="nav-title">创建班级</view>
-      <view class="sub">李老师 · 班主任</view>
+      <view class="sub">班主任</view>
     </view>
   </view>
 
   <view class="card hero">
     <view class="emoji">🏫</view>
     <view class="t">开始管理你的班级</view>
-      <view class="d">填写班级编号后即可添加学生，开始记录德育分。</view>
+    <view class="d">填写班级编号后即可添加学生，开始记录德育分。</view>
   </view>
 
   <view class="field">
-    <view class="field-label">班级编号</view>
-    <input class="input big" value="{{className}}" bindinput="onInput" placeholder="如 352" />
+    <label class="field-label" for="class-name">班级编号</label>
+    <input id="class-name" class="input big" value="{{className}}" bindinput="onInput" placeholder="请输入班级编号" disabled="{{submitting}}" />
   </view>
 
-  <view class="btn btn-primary" bindtap="submit">创建班级</view>
-  <view class="hint">示例：351、352、353</view>
+  <view class="btn btn-primary" bindtap="submit">{{submitting ? '正在创建…' : '创建班级'}}</view>
+  <view class="btn btn-ghost switch-role" bindtap="switchRole">切换身份</view>
 </view>

@@ -10,13 +10,16 @@ function initCloud() {
   initialized = true;
 }
 
-function requestIdentity(action, role) {
-  const data = { action };
-  if (role) data.role = role;
+function callIdentityFunction(data) {
+  initCloud();
+  return wx.cloud.callFunction({ name: 'deyuIdentity', data });
+}
+
+function requestIdentity(action, payload = {}) {
+  const data = Object.assign({}, payload, { action });
 
   return Promise.resolve().then(() => {
-    initCloud();
-    return wx.cloud.callFunction({ name: 'deyuIdentity', data }).catch((error) => {
+    return callIdentityFunction(data).catch((error) => {
       const message = String(error && (error.errMsg || error.message));
       if (/FUNCTION_NOT_FOUND|FUNCTION_NOT_EXIST|function(?:name parameter could)? not be found|function not exists/i.test(message)) {
         throw new Error('微信登录服务尚未部署，请联系管理员');
@@ -34,8 +37,26 @@ function requestIdentity(action, role) {
     return {
       role: availableRoles.includes(result.role) ? result.role : null,
       roles: availableRoles,
+      username: typeof result.username === 'string' ? result.username : '',
     };
   });
 }
 
-module.exports = { requestIdentity };
+async function requestBusiness(action, role, payload = {}) {
+  let result;
+  try {
+    ({ result } = await callIdentityFunction({ ...payload, action, role }));
+  } catch (_) {
+    const error = new Error('班级数据服务暂时不可用，请重试');
+    error.code = 'BUSINESS_TRANSPORT_ERROR';
+    throw error;
+  }
+  if (!result?.ok) {
+    const error = new Error(result?.message || '班级数据服务返回异常，请重试');
+    error.code = result?.code;
+    throw error;
+  }
+  return result;
+}
+
+module.exports = { requestIdentity, requestBusiness };

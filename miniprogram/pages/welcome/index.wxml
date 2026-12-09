@@ -15,6 +15,16 @@
     <button class="btn btn-primary login-button" bindtap="retryLogin">重新登录</button>
   </view>
 
+  <view wx:elif="{{status === 'username'}}" class="welcome-username">
+    <view class="username-purpose">昵称用于学校核对账号和开通身份</view>
+    <username-editor
+      login="{{true}}"
+      username="{{username}}"
+      bind:saved="onUsernameSaved"
+      bind:savingchange="onUsernameSavingChange"
+    />
+  </view>
+
   <block wx:elif="{{status === 'choose'}}">
     <view class="choice-title">{{switching ? '切换身份' : '选择身份'}}</view>
     <button
@@ -43,6 +53,6 @@
     wx:if="{{switching}}"
     class="btn btn-ghost login-button"
     bindtap="cancelSwitch"
-    disabled="{{!!pendingRole}}"
+    disabled="{{!!pendingRole || savingUsername}}"
   >取消切换</button>
 </view>

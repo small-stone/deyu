@@ -245,26 +245,6 @@ page {
   margin-bottom: 20rpx;
 }
 
-.upload-zone {
-  border: 2rpx dashed rgba(14, 143, 122, 0.35);
-  background: var(--brand-mist);
-  border-radius: var(--r);
-  padding: 36rpx;
-  text-align: center;
-  margin-bottom: 24rpx;
-}
-
-.upload-zone .t1 {
-  font-weight: 700;
-  margin-top: 8rpx;
-}
-
-.upload-zone .t2 {
-  font-size: 22rpx;
-  color: var(--ink-55);
-  margin-top: 6rpx;
-}
-
 .score-panel {
   background: linear-gradient(155deg, #0E8F7A 0%, #0C7A69 48%, #0A5F53 100%);
   border-radius: var(--r-lg);

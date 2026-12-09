@@ -1,7 +1,7 @@
 <view class="shell" wx:if="{{authorized}}">
   <view class="body">
     <view hidden="{{tab !== 'home'}}" wx:if="{{visited.home}}">
-      <parent-home active="{{tab === 'home'}}" bind:switchtab="onSwitchTab" />
+      <parent-home id="parent-home" active="{{tab === 'home'}}" bind:switchtab="onSwitchTab" />
     </view>
     <view hidden="{{tab !== 'bind'}}" wx:if="{{visited.bind}}">
       <parent-bind active="{{tab === 'bind'}}" bind:switchtab="onSwitchTab" />

@@ -26,6 +26,9 @@ Page({
       return;
     }
     if (wx.hideHomeButton) wx.hideHomeButton();
+    app.refreshBusiness().then((updated) => {
+      if (updated && this.data.tab === 'home') this.selectComponent('#parent-home')?.refresh();
+    });
   },
 
   onTabChange(e) {

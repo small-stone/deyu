@@ -10,6 +10,7 @@ Component({
     score: Number,
     tone: { type: String, value: '' },
     showHl: { type: Boolean, value: false },
+    showScore: { type: Boolean, value: true },
     high: Number,
     low: Number,
   },

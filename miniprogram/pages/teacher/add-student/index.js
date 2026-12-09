@@ -1,37 +1,42 @@
 const app = getApp();
-const store = require('../../../data/demo-store');
 
 Page({
-  data: { authorized: false, name: '', studentNo: '', submitted: false },
+  data: { authorized: false, name: '', idNumber: '', submitting: false },
 
-  onLoad(query) {
+  onLoad() {
     if (!app.requireRole('teacher')) return;
-    this.fromSetup = query.fromSetup === '1';
     this.setData({ authorized: true });
+  },
+
+  onUnload() {
+    this.unloaded = true;
   },
 
   onName(e) {
     this.setData({ name: e.detail.value });
   },
 
-  onStudentNo(e) {
-    this.setData({ studentNo: e.detail.value });
+  onIdNumber(e) {
+    this.setData({ idNumber: e.detail.value });
   },
 
-  submit() {
-    const { authorized, name, studentNo, submitted } = this.data;
-    if (!authorized || submitted) return;
-    const result = store.addStudent(name, studentNo);
+  async submit() {
+    const { authorized, name, idNumber, submitting } = this.data;
+    if (!authorized || submitting) return;
+    const normalizedId = idNumber.trim().toUpperCase();
+    if (normalizedId && !/^(?:\d{15}|\d{17}[\dX])$/.test(normalizedId)) {
+      wx.showToast({ title: '请输入有效的身份证号', icon: 'none' });
+      return;
+    }
+    this.setData({ submitting: true });
+    const result = await app.writeBusiness('addStudent', name, normalizedId);
+    if (this.unloaded) return;
     if (!result.ok) {
-      wx.showToast({ title: result.message, icon: 'none' });
+      this.setData({ submitting: false });
+      wx.showToast({ title: result.message || '保存学生失败', icon: 'none' });
       return;
     }
 
-    this.setData({ submitted: true });
-    if (this.fromSetup) {
-      app.openRoot('/pages/teacher/main/index');
-      return;
-    }
     wx.navigateBack({
       fail: () => app.openRoot('/pages/teacher/main/index?tab=students'),
     });

@@ -1,4 +1,4 @@
-const store = require('../../../data/demo-store');
+const store = require('../../../data/store');
 const { gradeOf, isLowScore, personalBarWidth } = require('../../../utils/score-bar');
 
 Component({
@@ -24,10 +24,12 @@ Component({
       if (dim === 'class') {
         const highest = school.classRank[0];
         const lowest = school.classRank[school.classRank.length - 1];
-        stats = [
-          { k: '最高均分', v: highest ? highest.score : '—', s: highest ? highest.name : '', tone: 'hi' },
-          { k: '最低均分', v: lowest ? lowest.score : '—', s: lowest ? lowest.name : '', tone: 'lo' },
-        ];
+        if (highest && lowest) {
+          stats = [
+            { k: '最高均分', v: highest.score, s: highest.name, tone: 'hi' },
+            { k: '最低均分', v: lowest.score, s: lowest.name, tone: 'lo' },
+          ];
+        }
         const top = highest ? Math.max(highest.score, 1) : 1;
         list = school.classRank.map((r, i) => ({
           id: r.id,
@@ -42,10 +44,12 @@ Component({
       } else {
         const highest = school.personHigh[0];
         const lowest = school.personLow[0];
-        stats = [
-          { k: '最高分', v: highest ? highest.score : '—', s: highest ? highest.name : '', tone: 'hi' },
-          { k: '最低分', v: lowest ? lowest.score : '—', s: lowest ? lowest.name : '', tone: 'lo' },
-        ];
+        if (highest && lowest) {
+          stats = [
+            { k: '最高分', v: highest.score, s: highest.name, tone: 'hi' },
+            { k: '最低分', v: lowest.score, s: lowest.name, tone: 'lo' },
+          ];
+        }
         const src = this.data.listMode === 'high' ? school.personHigh : school.personLow;
         list = src.map((r, i) => ({
           id: r.studentId,

@@ -1,4 +1,4 @@
-const store = require('../../../data/demo-store');
+const app = getApp();
 
 Component({
   options: {
@@ -8,24 +8,37 @@ Component({
   properties: {
     active: { type: Boolean, value: false },
   },
-  data: { name: '', idNumber: '' },
+  data: { name: '', idNumber: '', submitting: false },
+  lifetimes: {
+    detached() { this.bindingDetached = true; },
+  },
   methods: {
     onName(e) { this.setData({ name: e.detail.value }); },
     onId(e) { this.setData({ idNumber: e.detail.value }); },
-    submit() {
-      const { name, idNumber } = this.data;
-      if (!name.trim() || !idNumber.trim()) {
+    async submit() {
+      const { name, idNumber, submitting } = this.data;
+      if (submitting) return;
+      const studentName = name.trim();
+      const normalizedId = idNumber.trim().toUpperCase();
+      if (!studentName || !normalizedId) {
         wx.showToast({ title: '请填写姓名和证件号', icon: 'none' });
         return;
       }
-      const res = store.bindChild(name.trim(), idNumber.trim());
+      if (!/^(?:\d{15}|\d{17}[\dX])$/.test(normalizedId)) {
+        wx.showToast({ title: '请输入有效的身份证号', icon: 'none' });
+        return;
+      }
+      this.setData({ submitting: true });
+      const res = await app.writeBusiness('bindChild', studentName, normalizedId);
+      if (this.bindingDetached) return;
       if (!res.ok) {
-        wx.showToast({ title: res.message, icon: 'none' });
+        this.setData({ submitting: false });
+        wx.showToast({ title: res.message || '绑定失败', icon: 'none' });
         return;
       }
       wx.showToast({ title: '绑定成功', icon: 'success' });
-      this.setData({ name: '', idNumber: '' });
-      this.triggerEvent('switchtab', { key: 'home' });
+      this.setData({ name: '', idNumber: '', submitting: false });
+      if (this.data.active) this.triggerEvent('switchtab', { key: 'home' });
     },
   },
 });

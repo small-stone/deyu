@@ -1,7 +1,32 @@
-.add {
-  font-size: 26rpx;
-  color: #0E8F7A;
+.roster-actions {
+  display: flex;
+  gap: 12rpx;
+}
+
+.roster-actions .roster-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 88rpx;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding: 0 20rpx;
+  border-radius: 24rpx;
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+  font-size: 24rpx;
   font-weight: 700;
+  line-height: 1.3;
+}
+
+.roster-actions .roster-action::after {
+  border: none;
+}
+
+.roster-actions .add {
+  background: var(--brand-deep);
+  color: #fff;
 }
 
 .pad {

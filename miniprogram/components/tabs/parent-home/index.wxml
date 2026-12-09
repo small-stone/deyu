@@ -31,6 +31,7 @@
       </view>
     </view>
   </view>
+  <view wx:else class="card empty">暂无已绑定的孩子</view>
 
   <block wx:if="{{child}}">
     <view class="section-h">

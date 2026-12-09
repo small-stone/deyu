@@ -1,5 +1,5 @@
 const app = getApp();
-const store = require('../../../data/demo-store');
+const store = require('../../../data/store');
 const { gradeOf, personalBarWidth } = require('../../../utils/score-bar');
 
 Page({
@@ -28,6 +28,9 @@ Page({
   onShow() {
     if (!this.data.authorized) return;
     this.refresh();
+    app.refreshBusiness().then((updated) => {
+      if (updated) this.refresh();
+    });
   },
 
   refresh() {

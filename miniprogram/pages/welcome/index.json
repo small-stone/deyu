@@ -1,4 +1,6 @@
 {
   "navigationBarTitleText": "德育通",
-  "usingComponents": {}
+  "usingComponents": {
+    "username-editor": "/components/username-editor/index"
+  }
 }

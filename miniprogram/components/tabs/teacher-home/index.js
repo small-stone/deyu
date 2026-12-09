@@ -1,5 +1,4 @@
-const app = getApp();
-const store = require('../../../data/demo-store');
+const store = require('../../../data/store');
 
 Component({
   options: {
@@ -8,56 +7,32 @@ Component({
   },
   properties: { active: { type: Boolean, value: false } },
   data: {
-    className: '', teacherName: '', studentCount: 0,
-    stats: [], attention: [], emptyStudents: false,
+    className: '', studentCount: 0,
+    stats: [], attention: [],
   },
   observers: { active(v) { if (v) this.refresh(); } },
   lifetimes: { attached() { if (this.data.active) this.refresh(); } },
   pageLifetimes: { show() { if (this.data.active) this.refresh(); } },
   methods: {
     refresh() {
-      const state = store.getState();
-      if (state.teacherMode === 'empty' && !state.currentClassId) {
-        app.openPage('/pages/teacher/setup-class/index');
-        return;
-      }
       const info = store.getTeacherHomeStats();
-      if (!info) {
-        app.openPage('/pages/teacher/setup-class/index');
-        return;
-      }
+      if (!info) return;
       const cls = info.class;
-      const liveCount = store.getStudentsByClass(cls.id).length;
+      const hasStudents = cls.studentCount > 0;
       this.setData({
         className: cls.name,
-        teacherName: cls.teacherName,
         studentCount: cls.studentCount,
-        emptyStudents: liveCount === 0,
         stats: [
-          { k: '平均分', v: cls.avg, s: '全班' },
+          { k: '平均分', v: hasStudents ? cls.avg : '—', s: '全班' },
           { k: '今日变动', v: cls.todayChanges, s: '次' },
-          { k: '最高分', v: cls.high, s: cls.highName, tone: 'hi' },
-          { k: '最低分', v: cls.low, s: cls.lowName, tone: 'lo' },
+          { k: '最高分', v: hasStudents ? cls.high : '—', s: cls.highName, tone: 'hi' },
+          { k: '最低分', v: hasStudents ? cls.low : '—', s: cls.lowName, tone: 'lo' },
         ],
         attention: info.attention,
       });
     },
     goRoster() { this.triggerEvent('switchtab', { key: 'students' }); },
     goBoard() { this.triggerEvent('switchtab', { key: 'board' }); },
-    showAttendanceRequired() {
-      if (this.data.emptyStudents) {
-        wx.showToast({ title: '请先添加学生', icon: 'none' });
-        return;
-      }
-      wx.showToast({ title: '接入考勤后可批量加分', icon: 'none' });
-    },
-    goScore() {
-      if (this.data.emptyStudents) {
-        wx.showToast({ title: '请先添加学生', icon: 'none' });
-        return;
-      }
-      wx.navigateTo({ url: '/pages/teacher/score/index' });
-    },
     goStudent(e) {
       const id = e.currentTarget.dataset.id;
       wx.navigateTo({ url: `/pages/teacher/score/index?id=${id}` });

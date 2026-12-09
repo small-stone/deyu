@@ -1,0 +1,33 @@
+<view class="username-editor {{login ? 'username-editor-login' : 'card'}}">
+  <form bindsubmit="submit">
+    <label class="username-label" for="username-input">微信昵称</label>
+    <view class="username-input-row">
+      <input
+        id="username-input"
+        class="username-input"
+        type="{{inputType}}"
+        name="username"
+        value="{{inputValue}}"
+        placeholder="{{inputType === 'nickname' ? '点此选择微信昵称' : '请输入微信昵称'}}"
+        maxlength="80"
+        focus="{{inputFocused}}"
+        disabled="{{disabled || saving}}"
+        aria-label="微信昵称"
+        bindinput="onInput"
+        bindchange="onInput"
+        bindblur="onBlur"
+      />
+      <button
+        class="username-submit {{login ? 'btn-primary' : ''}}"
+        form-type="submit"
+        loading="{{saving}}"
+        disabled="{{disabled || saving}}"
+        hover-class="username-submit-pressed"
+        bindtap="onSubmitTap"
+      >{{login ? '微信登录' : '保存'}}</button>
+    </view>
+    <view wx:if="{{feedback}}" class="username-feedback {{error ? 'username-feedback-error' : ''}}" aria-role="alert">
+      {{feedback}}
+    </view>
+  </form>
+</view>

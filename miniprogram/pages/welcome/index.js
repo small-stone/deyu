@@ -13,6 +13,8 @@ Page({
     switching: false,
     currentRole: '',
     savedRole: '',
+    username: '',
+    savingUsername: false,
     roleAccess: {},
     pendingRole: '',
     message: '',
@@ -38,26 +40,44 @@ Page({
   loadIdentity() {
     this.setData({ status: 'loading', message: '' });
     app.loadIdentity().then((identity) => {
-      if (this.unloaded) return;
-      const roleAccess = {};
-      identity.roles.forEach((role) => { roleAccess[role] = true; });
-      const currentRole = app.getRole();
-      const switching = this.data.switching && !!currentRole;
-      if (!switching && identity.role && roleAccess[identity.role]) {
-        if (app.enterRole(identity.role)) return;
-        throw new Error('暂时无法进入，请重试');
-      }
-      this.setData({
-        status: 'choose',
-        switching,
-        currentRole: currentRole || '',
-        roleAccess,
-        savedRole: identity.role || '',
-      });
+      if (!this.unloaded) return this.showIdentity(identity);
     }).catch((error) => {
       if (this.unloaded) return;
       this.setData({ status: 'error', message: error.message || '微信登录失败，请重试' });
     });
+  },
+
+  async showIdentity(identity) {
+    const roleAccess = {};
+    identity.roles.forEach((role) => { roleAccess[role] = true; });
+    const currentRole = app.getRole();
+    const switching = this.data.switching && !!currentRole;
+    if (identity.username && !switching && identity.role) {
+      this.setData({ status: 'loading', message: '' });
+      if (await app.enterRole(identity.role)) return;
+    }
+    if (this.unloaded) return;
+    this.setData({
+      status: identity.username ? 'choose' : 'username',
+      switching,
+      currentRole: currentRole || '',
+      roleAccess,
+      savedRole: identity.role || '',
+      username: identity.username,
+      savingUsername: false,
+    });
+  },
+
+  onUsernameSaved() {
+    const identity = app.globalData.identity;
+    if (!identity?.username) return;
+    this.showIdentity(identity).catch((error) => {
+      if (!this.unloaded) this.setData({ status: 'error', message: error.message || '班级数据加载失败，请重试' });
+    });
+  },
+
+  onUsernameSavingChange(event) {
+    this.setData({ savingUsername: event.detail.saving });
   },
 
   selectRole(event) {
@@ -70,17 +90,26 @@ Page({
     }
 
     this.setData({ pendingRole: role, message: '' });
-    app.chooseRole(role).then((identity) => {
-      if (this.unloaded) return;
-      if (!app.enterRole(identity.role)) throw new Error('暂时无法进入，请重试');
+    app.chooseRole(role).then(async (identity) => {
+      if (this.unloaded) {
+        if (!app.getRole()) app.openRoot('/pages/welcome/index');
+        return;
+      }
+      if (!await app.enterRole(identity.role)) throw new Error('暂时无法进入，请重试');
     }).catch((error) => {
       if (this.unloaded) return;
-      this.setData({ pendingRole: '', message: error.message || '身份保存失败，请重试' });
+      const currentRole = app.getRole() || '';
+      this.setData({
+        pendingRole: '',
+        currentRole,
+        switching: this.data.switching && !!currentRole,
+        message: error.message || '身份保存失败，请重试',
+      });
     });
   },
 
   cancelSwitch() {
-    if (!this.data.switching || this.data.pendingRole) return;
+    if (!this.data.switching || this.data.pendingRole || this.data.savingUsername) return;
     wx.navigateBack({
       fail: () => {
         this.setData({ switching: false });

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Provides the admin demo path for school-wide overview, low-score attention, class list with extrema, and ranking boards for class averages and individual scores.
+Provides the admin portal for school-wide overview, low-score attention, class list with extrema, and ranking boards for class averages and individual scores.
 
 ## Requirements
 
@@ -10,12 +10,16 @@ Provides the admin demo path for school-wide overview, low-score attention, clas
 The admin portal SHALL show a school overview with metric cards (student count, class count, today changes, average, high, low), a low-score attention section, and a class list showing each class average plus high/low scores. Each student avatar in low-score attention MUST use that student's grade color. Class-list rows MUST NOT be recolored as student grades.
 
 #### Scenario: Enter admin overview
-- **WHEN** the user enters as admin
-- **THEN** the system shows the school overview (S09) populated from school-wide mock data
+- **WHEN** the user enters as admin and student records exist
+- **THEN** the system shows the school overview calculated from the current roster and score records
+
+#### Scenario: No student records
+- **WHEN** there are no students
+- **THEN** the overview shows the current class count and zero students, the ranking screen shows an empty state, and the system omits averages, extrema, charts, and ranking rows
 
 #### Scenario: Open class from list
 - **WHEN** the admin taps a class row
-- **THEN** the system navigates to a class detail view equivalent to the teacher ready home / board for that class using mock data
+- **THEN** the system opens the read-only board for the selected class and shows an empty state if that class has no students
 
 #### Scenario: Low-attention avatars are not one color
 - **WHEN** low-score attention includes both a negative score and a non-negative score below 60
@@ -26,21 +30,21 @@ The admin portal SHALL provide a ranking board dimension for class average rank,
 
 #### Scenario: View class average rank
 - **WHEN** the admin opens 排名 with class-average dimension selected
-- **THEN** the system shows the class average ranking board (S10), the distribution labels are the five grade names, and each class row still shows its numeric average
+- **THEN** the system shows the class average ranking board with five grade labels for the distribution and a numeric average for each class row
 
 ### Requirement: Individual score ranking board
 The admin portal SHALL allow switching the ranking dimension to individual student scores, including high-score list and low-score attention mode, with school-wide distribution counts by the five grades.
 
 #### Scenario: Switch to individual rank
 - **WHEN** the admin switches ranking dimension to 个人分数
-- **THEN** the system shows the individual ranking board (S10b) with mock students labeled by name and class
+- **THEN** the system shows the individual ranking board with students labeled by name and class
 
 #### Scenario: Toggle low-score attention on individual board
 - **WHEN** the admin selects 低分关注 on the individual board
-- **THEN** the system lists students ordered by ascending score using mock data
+- **THEN** the system lists students ordered by ascending score
 
 ### Requirement: Admin tab navigation
-The admin portal SHALL expose bottom navigation among 总览, 排名, 班级, and a lightweight settings placeholder.
+The admin portal SHALL expose bottom navigation among 总览, 排名, 班级, and 设置.
 
 #### Scenario: Switch admin tabs
 - **WHEN** the admin taps a bottom tab
@@ -72,20 +76,16 @@ Tapping a class-average rank row SHALL open that class's board. Tapping an indiv
 - **WHEN** the admin opens a class from the ranking or the class list
 - **THEN** the teacher portal's current class is unchanged
 
-### Requirement: School demo ranks beyond class 352
-The school individual high list, low list, and overview low-attention list SHALL include students from more than one class and SHALL contain more rows than the previous three- or four-row samples. Each non-352 class card's high and low names MUST be students in that class. Class 352's seeded high and low names and scores MUST stay unchanged. The school student distribution MUST use the five grade labels, MUST keep a 极差 count of 12, and MUST keep a total count of 756.
+### Requirement: School ranks and distribution use roster records
+The school individual high list, low list, and overview low-attention list SHALL use student records across available classes. Each class card's highest and lowest scores MUST come from students in that class. A class without students MUST NOT show numeric extrema.
 
-#### Scenario: Low-score list spans classes
-- **WHEN** the admin opens 低分关注
-- **THEN** the list shows more than three students and includes students from at least two classes
+#### Scenario: A class card matches its roster
+- **WHEN** the admin views a class with students on the overview or class list
+- **THEN** that class's high and low scores match the extrema of its own roster
 
-#### Scenario: A non-352 class card matches its roster
-- **WHEN** the admin views 351, 443, 551, or 244 on the overview or class list
-- **THEN** that class's high and low names are students who belong to that class
-
-#### Scenario: School distribution is five grades
+#### Scenario: School distribution accounts for the roster
 - **WHEN** the admin views the school student distribution
-- **THEN** the columns are 极差(&lt;0), 不及格(0-60), 及格(60-75), 良好(75-90), and 优秀(&gt;90), 极差 shows 12 students, and the five counts sum to 756
+- **THEN** the five grade counts total the number of students in the school roster
 
 ### Requirement: Class average bar color
 A class-average progress bar SHALL use orange when that average is below 40, and green when it is 40 or above. Class-average bar length MAY stay proportional to the highest class average in the list.

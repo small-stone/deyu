@@ -2,22 +2,24 @@
   <view class="nav-row">
     <view>
       <view class="nav-title">班级列表</view>
-      <view class="sub">点击查看班级看板</view>
+      <view class="sub" wx:if="{{classes.length}}">点击查看班级看板</view>
     </view>
   </view>
 
-  <view class="card pad">
+  <view class="card pad" wx:if="{{classes.length}}">
     <student-row
       wx:for="{{classes}}"
       wx:key="id"
       name="{{item.name}}"
       avatar="{{item.name}}"
-      meta="{{item.teacherName}} · 均分 {{item.avg}}"
-      showHl="{{true}}"
+      meta="{{(item.teacherName ? item.teacherName + ' · ' : '') + (item.studentCount ? '均分 ' + item.avg : '暂无学生')}}"
+      showHl="{{item.studentCount > 0}}"
+      showScore="{{false}}"
       high="{{item.high}}"
       low="{{item.low}}"
       data-id="{{item.id}}"
       bind:tap="openClass"
     />
   </view>
+  <view class="card admin-empty" wx:else>暂无班级</view>
 </view>

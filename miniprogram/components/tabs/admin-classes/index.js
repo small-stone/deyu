@@ -1,4 +1,4 @@
-const store = require('../../../data/demo-store');
+const store = require('../../../data/store');
 
 Component({
   options: {

@@ -1,5 +1,5 @@
 const app = getApp();
-const store = require('../../../data/demo-store');
+const store = require('../../../data/store');
 const { gradeOf } = require('../../../utils/score-bar');
 
 function goBack() {
@@ -41,6 +41,7 @@ Page({
     reason: '',
     presets: [],
     activeTag: '',
+    submitting: false,
     submitted: false,
   },
 
@@ -51,7 +52,7 @@ Page({
     const student = (query.id ? students.find((person) => person.id === query.id) : students[0]) || null;
     this.setData({
       authorized: true,
-      student,
+      student: student ? { id: student.id, name: student.name, score: student.score } : null,
       className: (cls && cls.name) || '',
       tone: student ? gradeOf(student.score).tone : '',
       presets: presetsFor('add'),
@@ -62,12 +63,13 @@ Page({
   },
 
   onUnload() {
+    this.unloaded = true;
     clearTimeout(this.returnTimer);
   },
 
   setMode(e) {
     const mode = e.currentTarget.dataset.mode;
-    if (this.data.submitted || (mode !== 'add' && mode !== 'deduct') || mode === this.data.mode) return;
+    if (this.data.submitting || this.data.submitted || (mode !== 'add' && mode !== 'deduct') || mode === this.data.mode) return;
     this.setData({
       mode,
       presets: presetsFor(mode),
@@ -98,6 +100,7 @@ Page({
   },
 
   pickTag(e) {
+    if (this.data.submitting || this.data.submitted) return;
     const name = e.currentTarget.dataset.name;
     const points = e.currentTarget.dataset.points;
     this.setData({
@@ -108,33 +111,37 @@ Page({
   },
 
   cancel() {
-    if (!this.data.submitted) goBack();
+    if (!this.data.submitting && !this.data.submitted) goBack();
   },
 
   openDetail() {
-    const { student } = this.data;
-    if (!student || this.data.submitted) return;
+    const { student, submitting, submitted } = this.data;
+    if (!student || submitting || submitted) return;
     wx.navigateTo({ url: `/pages/common/student-detail/index?id=${student.id}` });
   },
 
-  submit() {
-    const { student, mode, amount, reason, submitted } = this.data;
-    if (!student || submitted) return;
+  async submit() {
+    const { student, mode, amount, reason, submitting, submitted } = this.data;
+    if (!student || submitting || submitted) return;
     const value = Math.round(Number(amount) * 10) / 10;
     if (!Number.isFinite(value) || value <= 0) {
       wx.showToast({ title: '请输入分值', icon: 'none' });
       return;
     }
     const delta = mode === 'add' ? value : -value;
-    const res = store.adjustScore(student.id, delta, reason);
+    this.setData({ submitting: true });
+    const res = await app.writeBusiness('adjustScore', student.id, delta, reason);
+    if (this.unloaded) return;
     if (!res.ok) {
+      this.setData({ submitting: false });
       wx.showToast({ title: res.message || '提交失败', icon: 'none' });
       return;
     }
     wx.showToast({ title: mode === 'add' ? '加分成功' : '减分成功', icon: 'success' });
     this.setData({
+      submitting: false,
       submitted: true,
-      student: res.student,
+      student: Object.assign({}, student, { score: res.student.score }),
       tone: gradeOf(res.student.score).tone,
     });
     this.returnTimer = setTimeout(goBack, 500);

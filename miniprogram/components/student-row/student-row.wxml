@@ -8,5 +8,5 @@
     <view><text class="hl-label">最高</text><text class="hl-hi">{{high}}</text></view>
     <view><text class="hl-label">最低</text><text class="hl-lo">{{low}}</text></view>
   </view>
-  <view class="score {{tone}}" wx:else>{{score}}</view>
+  <view class="score {{tone}}" wx:elif="{{showScore}}">{{score}}</view>
 </view>

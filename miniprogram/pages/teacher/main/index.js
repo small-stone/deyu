@@ -1,4 +1,5 @@
 const app = getApp();
+const store = require('../../../data/store');
 
 const TITLES = {
   home: '本班',
@@ -6,6 +7,7 @@ const TITLES = {
   board: '本班看板',
   profile: '我的',
 };
+const TAB_COMPONENTS = { home: '#teacher-home', students: '#teacher-roster', board: '#teacher-board' };
 
 Page({
   data: {
@@ -16,6 +18,10 @@ Page({
 
   onLoad(query) {
     if (!app.requireRole('teacher')) return;
+    if (!store.getCurrentTeacherClass()) {
+      app.openRoot('/pages/teacher/setup-class/index');
+      return;
+    }
     this.setData({ authorized: true });
     this.switchTab(query.tab || 'home', true);
   },
@@ -27,6 +33,10 @@ Page({
       return;
     }
     if (wx.hideHomeButton) wx.hideHomeButton();
+    app.refreshBusiness().then((updated) => {
+      const selector = TAB_COMPONENTS[this.data.tab];
+      if (updated && selector && store.getCurrentTeacherClass()) this.selectComponent(selector)?.refresh();
+    });
   },
 
   onTabChange(e) {

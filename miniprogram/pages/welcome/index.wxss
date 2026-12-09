@@ -7,6 +7,17 @@
   padding: 48rpx 0 8rpx;
 }
 
+.welcome-username {
+  margin-top: 32rpx;
+}
+
+.username-purpose {
+  margin-bottom: 16rpx;
+  color: var(--ink-80);
+  font-size: 26rpx;
+  line-height: 1.5;
+}
+
 .illus-wrap {
   width: 168rpx;
   height: 168rpx;

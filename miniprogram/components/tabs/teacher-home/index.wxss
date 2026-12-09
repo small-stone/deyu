@@ -54,7 +54,5 @@
   font-weight: 700;
 }
 
-.act.a1 .ai { background: var(--brand-soft); color: var(--brand); }
-.act.a2 .ai { background: var(--sky-soft); color: var(--sky); }
 .act.a3 .ai { background: var(--gold-soft); color: var(--gold); }
 .act.a4 .ai { background: var(--coral-soft); color: var(--coral); }
