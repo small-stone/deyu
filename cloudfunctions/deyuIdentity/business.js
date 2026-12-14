@@ -75,11 +75,27 @@ function classSummary(cls, teacherName) {
 }
 
 function classResponse(cls, account) {
-  return { ok: true, class: classSummary(cls, clean(account.username)) };
+  return { ok: true, class: classSummary(cls, clean(account?.username)) };
 }
 
 function getOwnedClass(db, { appid, _id }) {
   return findClass(db, { appid, ownerId: _id });
+}
+
+function coManagerFilter(db, { appid, _id }) {
+  return { appid, coManagerIds: db.command.all([_id]) };
+}
+
+async function getTeacherClass(db, identity) {
+  const owned = await getOwnedClass(db, identity);
+  return owned || findClass(db, coManagerFilter(db, identity));
+}
+
+function teacherClassFilter(db, identity, conditions) {
+  return db.command.or(
+    { ...conditions, appid: identity.appid, ownerId: identity._id },
+    { ...conditions, ...coManagerFilter(db, identity) },
+  );
 }
 
 async function findClass(db, conditions) {
@@ -93,9 +109,9 @@ async function createClass({ db, identity, account, allowedRoles }, event) {
 
   const { appid, _id: ownerId } = identity;
   const _id = classIdFor(appid, name);
-  const existing = await getOwnedClass(db, identity);
+  const existing = await getTeacherClass(db, identity);
   if (existing) {
-    if (existing._id === _id) return classResponse(existing, account);
+    if (existing._id === _id && existing.ownerId === ownerId) return classResponse(existing, account);
     return failure('CLASS_ALREADY_OWNED', '此班主任账号已关联班级');
   }
 
@@ -130,7 +146,7 @@ async function createClass({ db, identity, account, allowedRoles }, event) {
       if (matched.ownerId === ownerId) return classResponse(matched, account);
       return failure('CLASS_EXISTS', '该班级已存在，请联系学校管理员核对归属');
     }
-    if (await getOwnedClass(db, identity)) return failure('CLASS_ALREADY_OWNED', '此班主任账号已关联班级');
+    if (await getTeacherClass(db, identity)) return failure('CLASS_ALREADY_OWNED', '此班主任账号已关联班级');
     throw error;
   }
 }
@@ -229,18 +245,21 @@ async function saveClass({ db, identity, account }, event) {
     || revision === Number.MAX_SAFE_INTEGER || (mutationId != null && !validItemId(mutationId))
     || !Array.isArray(students) || !Array.isArray(logs)) return invalidData();
 
-  const conditions = { _id: classId, appid: identity.appid, ownerId: identity._id };
+  const conditions = teacherClassFilter(db, identity, { _id: classId });
   const cls = await findClass(db, conditions);
   if (!cls) return saveConflict();
+  const owner = cls.ownerId === identity._id ? account
+    : (await queryByIds(db, USERS, identity.appid, [cls.ownerId], USER_BATCH_SIZE, { username: true }))[0];
   if (mutationId && cls.lastMutationId === mutationId && cls.revision === revision + 1) {
-    return classResponse(cls, account);
+    return classResponse(cls, owner);
   }
   if (cls.revision !== revision) return saveConflict();
 
   const result = prepareSnapshot(event, cls);
   if (!result.ok) return result;
 
-  const { stats } = await db.collection(CLASSES).where({ ...conditions, revision }).update({
+  const updateConditions = teacherClassFilter(db, identity, { _id: classId, revision });
+  const { stats } = await db.collection(CLASSES).where(updateConditions).update({
     data: {
       students: db.command.set(result.snapshot.students),
       logs: db.command.set(result.snapshot.logs),
@@ -252,11 +271,11 @@ async function saveClass({ db, identity, account }, event) {
   if (!stats.updated) {
     const latest = mutationId && await findClass(db, conditions);
     if (latest && latest.lastMutationId === mutationId && latest.revision === revision + 1) {
-      return classResponse(latest, account);
+      return classResponse(latest, owner);
     }
     return saveConflict();
   }
-  return classResponse({ ...cls, revision: revision + 1 }, account);
+  return classResponse({ ...cls, revision: revision + 1 }, owner);
 }
 
 async function queryAllClasses(db, appid) {
@@ -295,8 +314,8 @@ async function loadBusiness({ db, identity, account }) {
 
   let classes = [];
   if (role === 'teacher') {
-    const owned = await getOwnedClass(db, identity);
-    if (owned) classes.push(owned);
+    const cls = await getTeacherClass(db, identity);
+    if (cls) classes.push(cls);
   } else if (role === 'admin') {
     classes = await queryAllClasses(db, appid);
   } else {
@@ -304,7 +323,7 @@ async function loadBusiness({ db, identity, account }) {
   }
 
   const ownerIds = [...new Set(classes.map((cls) => cls.ownerId))];
-  const owners = role === 'teacher' ? [account]
+  const owners = role === 'teacher' && classes[0]?.ownerId === account._id ? [account]
     : await queryByIds(db, USERS, appid, ownerIds, USER_BATCH_SIZE, { _id: true, username: true });
   const names = new Map(owners.map((owner) => [owner._id, clean(owner.username)]));
   const business = {
