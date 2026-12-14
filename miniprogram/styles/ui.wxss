@@ -301,61 +301,6 @@
   border-radius: 999rpx;
 }
 
-.score-main {
-  display: flex;
-  align-items: center;
-  gap: 24rpx;
-  margin-top: 16rpx;
-  position: relative;
-  z-index: 1;
-}
-
-.score-side {
-  flex: 1;
-}
-
-.score-side .line {
-  display: flex;
-  justify-content: space-between;
-  padding: 12rpx 0;
-  border-bottom: 1rpx solid rgba(255, 255, 255, 0.15);
-  font-size: 24rpx;
-}
-
-.score-side .line:last-child {
-  border-bottom: none;
-}
-
-.score-side .line strong {
-  font-weight: 700;
-  font-size: 28rpx;
-}
-
-.child-switch {
-  display: flex;
-  gap: 12rpx;
-  margin-bottom: 20rpx;
-  flex-wrap: wrap;
-}
-
-.child-chip {
-  padding: 12rpx 24rpx;
-  border-radius: 999rpx;
-  background: #fff;
-  border: 1rpx solid var(--line);
-  font-size: 26rpx;
-  color: var(--ink-55);
-  font-weight: 600;
-}
-
-.child-chip.on {
-  background: var(--brand);
-  color: #fff;
-  border-color: transparent;
-  font-weight: 600;
-  box-shadow: 0 8rpx 24rpx rgba(14, 143, 122, 0.25);
-}
-
 .action-grid {
   display: flex;
   flex-wrap: wrap;
@@ -582,7 +527,6 @@
   border-left-width: 10rpx;
 }
 
-.role-card.r1 { border-left-color: var(--brand); }
 .role-card.r2 { border-left-color: var(--sky); }
 .role-card.r3 { border-left-color: var(--gold); }
 

@@ -26,6 +26,13 @@
   letter-spacing: 2rpx;
 }
 
-.switch-role {
-  margin-top: 18rpx;
+.btn-row .btn {
+  flex: 1;
+  width: auto;
+  max-width: none;
+  margin: 0;
+}
+
+.btn-row .btn::after {
+  border: none;
 }

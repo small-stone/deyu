@@ -4,13 +4,6 @@ const { gradeOf } = require('../../../utils/score-bar');
 const { generateSemesterComment } = require('../../../utils/semester-comment');
 
 function findVisibleStudent(role, id) {
-  if (role === 'parent') {
-    const children = store.getParentChildren();
-    if (id) return children.find((child) => child.id === id) || null;
-    const selected = store.getSelectedChild();
-    return (selected && children.find((child) => child.id === selected.id)) || children[0] || null;
-  }
-
   const student = id ? store.getStudent(id) : null;
   if (role === 'teacher') {
     const cls = store.getCurrentTeacherClass();
@@ -32,9 +25,6 @@ Page({
     comment: '',
     savingComment: false,
     isTeacher: false,
-    bindingFormOpen: false,
-    bindingIdConfigured: false,
-    savingBindingId: false,
     showCommentBlock: false,
     filter: 'all',
     filterLabel: '',
@@ -51,17 +41,13 @@ Page({
     });
   },
 
-  onHide() {
-    this.closeBindingForm();
-  },
-
   onUnload() {
     this.unloaded = true;
   },
 
   refresh() {
-    if (!app.requireRole(['parent', 'teacher', 'admin'])) {
-      this.setData({ student: null, missing: false, bindingFormOpen: false });
+    if (!app.requireRole(['teacher', 'admin'])) {
+      this.setData({ student: null, missing: false });
       return;
     }
     const role = app.getRole();
@@ -79,8 +65,6 @@ Page({
         tone: '',
         comment: '',
         isTeacher,
-        bindingFormOpen: false,
-        bindingIdConfigured: false,
         showCommentBlock: false,
       });
       return;
@@ -90,9 +74,7 @@ Page({
     const grade = gradeOf(student.score);
     const comment = store.getSemesterComment(student.id) || '';
     const allLogs = store.getLogsForStudent(student.id);
-    // Teacher always sees comment block; parent/admin only when comment exists
     const showCommentBlock = isTeacher || !!comment;
-    const bindingIdConfigured = isTeacher && Boolean(student.hasIdNumber);
 
     this.setData({
       missing: false,
@@ -104,8 +86,6 @@ Page({
       allLogs,
       comment,
       isTeacher,
-      bindingIdConfigured,
-      bindingFormOpen: isTeacher && !bindingIdConfigured && this.data.bindingFormOpen,
       showCommentBlock,
     });
     this.applyFilter(this.data.filter, allLogs);
@@ -163,37 +143,6 @@ Page({
     wx.showToast({
       title: isRegenerate ? '已重新生成' : '已生成',
       icon: 'success',
-    });
-  },
-
-  openBindingForm() {
-    const { student, bindingIdConfigured, savingBindingId } = this.data;
-    if (app.getRole() !== 'teacher' || !student || bindingIdConfigured || savingBindingId) return;
-    this.setData({ bindingFormOpen: true });
-  },
-
-  closeBindingForm() {
-    if (this.data.bindingFormOpen) this.setData({ bindingFormOpen: false });
-  },
-
-  async saveBindingId(e) {
-    if (app.getRole() !== 'teacher' || !this.data.bindingFormOpen || this.data.savingBindingId) return;
-    const student = findVisibleStudent('teacher', this.studentId);
-    if (!student || student.hasIdNumber) return;
-
-    const normalizedId = e.detail.value.idNumber.trim().toUpperCase();
-    if (!/^(?:\d{15}|\d{17}[\dX])$/.test(normalizedId)) {
-      wx.showToast({ title: '请输入有效的身份证号', icon: 'none' });
-      return;
-    }
-
-    this.setData({ bindingFormOpen: false, savingBindingId: true });
-    const saved = await app.writeBusiness('setStudentIdNumber', student.id, normalizedId);
-    if (this.unloaded) return;
-    this.setData({ savingBindingId: false, bindingIdConfigured: saved.ok });
-    wx.showToast({
-      title: saved.ok ? '身份证号已保存' : (saved.message || '保存身份证号失败'),
-      icon: saved.ok ? 'success' : 'none',
     });
   },
 

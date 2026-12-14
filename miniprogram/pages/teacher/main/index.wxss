@@ -43,3 +43,20 @@
   padding-bottom: calc(140rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
+
+.demo-note {
+  display: flex;
+  align-items: center;
+  margin-bottom: 24rpx;
+  font-size: 24rpx;
+  color: var(--ink-55);
+}
+
+.demo-label {
+  margin-right: 14rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 12rpx;
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+  font-weight: 600;
+}

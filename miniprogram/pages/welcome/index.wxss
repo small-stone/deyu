@@ -101,7 +101,6 @@
   border: 0;
 }
 
-.role-card.r1 { border-left-color: #0E8F7A; }
 .role-card.r2 { border-left-color: #4A90A4; }
 .role-card.r3 { border-left-color: #D4A017; }
 .role-card.unavailable { border-left-color: #CDD9D4; }
@@ -116,7 +115,6 @@
   flex-shrink: 0;
 }
 
-.role-card.r1 .role-ico { background: #DDF4EE; }
 .role-card.r2 .role-ico { background: #E8F3F6; }
 .role-card.r3 .role-ico { background: #FBF3DC; }
 .role-card.unavailable .role-ico { opacity: 0.58; }

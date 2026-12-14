@@ -18,5 +18,8 @@
   </view>
 
   <view class="btn btn-primary" bindtap="submit">{{submitting ? '正在创建…' : '创建班级'}}</view>
-  <view class="btn btn-ghost switch-role" bindtap="switchRole">切换身份</view>
+  <view class="btn-row">
+    <button class="btn btn-ghost" disabled="{{submitting}}" bindtap="switchRole">切换身份</button>
+    <button class="btn btn-ghost" disabled="{{submitting}}" bindtap="logout">退出登录</button>
+  </view>
 </view>

@@ -4,10 +4,5 @@
     <input id="student-name" class="input" value="{{name}}" bindinput="onName" placeholder="请输入学生姓名" disabled="{{submitting}}" />
   </view>
 
-  <view class="field">
-    <label class="field-label" for="student-id-number">身份证号（选填）</label>
-    <input id="student-id-number" class="input" value="{{idNumber}}" bindinput="onIdNumber" maxlength="18" placeholder="用于家长绑定" disabled="{{submitting}}" />
-  </view>
-
   <button class="btn btn-primary" bindtap="submit" disabled="{{submitting}}" loading="{{submitting}}">保存学生</button>
 </view>

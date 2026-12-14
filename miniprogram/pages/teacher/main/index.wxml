@@ -1,5 +1,9 @@
 <view class="shell" wx:if="{{authorized}}">
   <view class="body">
+    <view class="demo-note" wx:if="{{demo && tab !== 'profile'}}">
+      <text class="demo-label">模拟数据</text>
+      <text>修改仅在本次体验中有效</text>
+    </view>
     <view hidden="{{tab !== 'home'}}" wx:if="{{visited.home}}">
       <teacher-home id="teacher-home" active="{{tab === 'home'}}" bind:switchtab="onSwitchTab" />
     </view>

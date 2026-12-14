@@ -1,6 +1,6 @@
 const { cloudEnvId } = require('../envList');
 
-const roles = ['parent', 'teacher', 'admin'];
+const roles = ['teacher', 'admin'];
 let initialized = false;
 
 function initCloud() {

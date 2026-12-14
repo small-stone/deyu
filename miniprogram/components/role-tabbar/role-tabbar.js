@@ -4,7 +4,7 @@ Component({
     addGlobalClass: true,
   },
   properties: {
-    role: { type: String, value: 'parent' },
+    role: { type: String, value: '' },
     active: { type: String, value: 'home' },
   },
   methods: {

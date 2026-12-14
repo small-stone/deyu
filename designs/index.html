@@ -41,7 +41,6 @@
       --bg: #F4F8F6;
       --card: #FFFFFF;
       --shadow: 0 4px 20px rgba(14, 143, 122, 0.10);
-      --shadow-lg: 0 12px 36px rgba(14, 143, 122, 0.16);
       --r: 16px;
       --r-lg: 22px;
       --phone-w: 375px;
@@ -267,59 +266,6 @@
       box-shadow: 0 2px 8px rgba(14,143,122,.1);
     }
 
-    /* —— Score ring hero —— */
-    .score-panel {
-      background: linear-gradient(155deg, #0E8F7A 0%, #0C7A69 48%, #0A5F53 100%);
-      border-radius: 24px; padding: 20px; color: #fff;
-      position: relative; overflow: hidden;
-      box-shadow: var(--shadow-lg);
-    }
-    .score-panel::before {
-      content: ""; position: absolute; width: 180px; height: 180px;
-      border-radius: 50%; background: rgba(255,255,255,.07);
-      top: -60px; right: -40px;
-    }
-    .score-panel::after {
-      content: ""; position: absolute; width: 100px; height: 100px;
-      border-radius: 50%; background: rgba(255,255,255,.05);
-      bottom: -30px; left: 20px;
-    }
-    .score-panel .top {
-      display: flex; justify-content: space-between; align-items: flex-start;
-      position: relative; z-index: 1;
-    }
-    .score-panel .who { font-size: 13px; opacity: .85; font-weight: 500; }
-    .score-panel .cls {
-      font-size: 11px; background: rgba(255,255,255,.16);
-      padding: 4px 10px; border-radius: 999px; font-weight: 500;
-    }
-    .score-main {
-      display: flex; align-items: center; gap: 18px;
-      margin-top: 14px; position: relative; z-index: 1;
-    }
-    .ring-wrap { position: relative; width: 108px; height: 108px; flex-shrink: 0; }
-    .ring-wrap svg { transform: rotate(-90deg); }
-    .ring-wrap .center {
-      position: absolute; inset: 0; display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      transform: none;
-    }
-    .ring-wrap .center .n {
-      font-family: var(--num); font-size: 32px; font-weight: 700;
-      letter-spacing: -0.04em; line-height: 1;
-    }
-    .ring-wrap .center .u { font-size: 10px; opacity: .75; margin-top: 2px; }
-    .score-side { flex: 1; }
-    .score-side .line {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.12);
-      font-size: 12px;
-    }
-    .score-side .line:last-child { border-bottom: none; }
-    .score-side .line strong {
-      font-family: var(--num); font-size: 15px; font-weight: 700;
-    }
-
     /* —— Timeline —— */
     .timeline { position: relative; padding-left: 4px; }
     .timeline::before {
@@ -379,14 +325,12 @@
       border-left-style: solid;
       position: relative;
     }
-    .role-card.r1 { border-left-color: var(--brand); }
     .role-card.r2 { border-left-color: var(--sky); }
     .role-card.r3 { border-left-color: var(--gold); }
     .role-ico {
       width: 44px; height: 44px; border-radius: 14px;
       display: grid; place-items: center; flex-shrink: 0;
     }
-    .role-card.r1 .role-ico { background: var(--brand-soft); color: var(--brand); }
     .role-card.r2 .role-ico { background: var(--sky-soft); color: var(--sky); }
     .role-card.r3 .role-ico { background: var(--gold-soft); color: #9a7408; }
     .role-card .rt { font-weight: 700; font-size: 15px; }
@@ -398,18 +342,6 @@
     }
 
     /* —— Chips / tags —— */
-    .child-switch { display: flex; gap: 8px; margin-bottom: 14px; }
-    .child-chip {
-      padding: 7px 14px; border-radius: 999px; font-size: 13px;
-      background: rgba(255,255,255,.8); border: 1px solid var(--line);
-      color: var(--ink-55); font-weight: 500;
-      box-shadow: 0 1px 3px rgba(27,46,42,.04);
-    }
-    .child-chip.on {
-      background: var(--brand); color: #fff; border-color: transparent;
-      font-weight: 600; box-shadow: 0 4px 12px rgba(14,143,122,.25);
-    }
-
     .tags { display: flex; flex-wrap: wrap; gap: 8px; }
     .tag {
       font-size: 12px; padding: 7px 12px; border-radius: 999px;
@@ -751,10 +683,10 @@
   <header class="page-head">
     <div class="eyebrow"><span class="dot">德</span>德育通 · Design v3</div>
     <h1>有温度、有层次的设计</h1>
-    <p>在第一版的感染力与第二版的克制之间找平衡：分数环、时间线、彩色角色卡与氛围底，让小程序更耐看。</p>
+    <p>用彩色角色卡区分班主任和管理员，通过分数分布图和时间线查看班级与学生的德育表现。</p>
     <div class="meta">
       <span class="chip on">v3 推荐</span>
-      <span class="chip">分数环视觉锚点</span>
+      <span class="chip">分数分布图</span>
       <span class="chip">时间线卡片</span>
       <span class="chip">青绿成长气质</span>
     </div>
@@ -763,8 +695,6 @@
   <nav class="nav-tabs">
     <a href="#palettes">五色方案</a>
     <a href="#s01">S01 入口</a>
-    <a href="#s02">S02 家长首页</a>
-    <a href="#s03">S03 绑定</a>
     <a href="#s04">S04 学生详情</a>
     <a href="#s05-setup">S05a 创建班级</a>
     <a href="#s05-roster">S05b 上传花名册</a>
@@ -776,14 +706,14 @@
     <a href="#s10">S10 班级均分</a>
     <a href="#s10b">S10b 个人排行</a>
     <a href="#s11">S11 学生详情</a>
-    <a href="#s11b">S11b 家长详情</a>
+    <a href="#s11b">S11b 管理员学生详情</a>
   </nav>
 
   <section class="palette-board" id="palettes">
     <div class="screen-label">
       <div class="code">PALETTE · 只改设计稿</div>
       <h2>分数五档 · 成套配色</h2>
-      <p>各屏分布柱已换成「抹茶 · 优秀用青竹」。下面仍保留对照，品牌绿 #0E8F7A 继续用在按钮和分数环上。</p>
+      <p>各屏分布柱已换成「抹茶 · 优秀用青竹」。下面仍保留对照，品牌绿 #0E8F7A 继续用在按钮和导航栏上。</p>
     </div>
     <div class="palette-grid">
       <article class="palette-card">
@@ -902,7 +832,7 @@
 
       <article class="palette-card">
         <h3>品牌同色阶</h3>
-        <p class="why">全是青绿，和分数环最统一。五档只靠深浅分开，小尺寸上及格和良好容易看混。</p>
+        <p class="why">全是青绿，和品牌色最统一。五档只靠深浅分开，小尺寸上及格和良好容易看混。</p>
         <div class="dist-bars">
           <div class="col" style="--bar:#8FBFB4"><div class="cnt">1人</div><div class="b" style="height:12px"></div><span>极差</span></div>
           <div class="col" style="--bar:#5AA89A"><div class="cnt">11人</div><div class="b" style="height:44px"></div><span>不及格</span></div>
@@ -946,13 +876,6 @@
             <p>记录每一次成长与提醒。<br/>透明、可追溯的班级德育分。</p>
           </div>
           <div style="margin-top:28px">
-            <div class="role-card r1">
-              <div class="role-ico">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
-              </div>
-              <div><div class="rt">我是家长</div><div class="rd">绑定孩子，查看分数与记录</div></div>
-              <div class="arrow">›</div>
-            </div>
             <div class="role-card r2">
               <div class="role-ico">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
@@ -968,134 +891,7 @@
               <div class="arrow">›</div>
             </div>
           </div>
-          <p style="text-align:center;margin-top:22px;font-size:11px;color:var(--ink-35)">班主任 / 管理员使用邀请码激活</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- S02 -->
-    <section class="screen-block" id="s02">
-      <div class="screen-label">
-        <div class="code">S02 · PARENT</div>
-        <h2>家长 · 我的孩子</h2>
-        <p>分数环是峰值视觉；近期记录用时间线条目。</p>
-      </div>
-      <div class="phone">
-        <div class="phone-bg"></div>
-        <div class="phone-notch"></div>
-        <div class="status-bar"><span>9:41</span><span class="icons">●●● ▮</span></div>
-        <div class="screen-body">
-          <div class="nav-row">
-            <div>
-              <h3>我的孩子</h3>
-              <div class="sub">已绑定 2 位</div>
-            </div>
-          </div>
-          <div class="child-switch">
-            <div class="child-chip on">陈一诺</div>
-            <div class="child-chip">陈一然</div>
-            <div class="child-chip">＋ 绑定</div>
-          </div>
-          <div class="score-panel">
-            <div class="top">
-              <div class="who">当前德育分</div>
-              <div class="cls">352</div>
-            </div>
-            <div class="score-main">
-              <div class="ring-wrap">
-                <svg width="108" height="108" viewBox="0 0 108 108">
-                  <circle cx="54" cy="54" r="46" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="8"/>
-                  <circle cx="54" cy="54" r="46" fill="none" stroke="#fff" stroke-width="8"
-                    stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="70"/>
-                </svg>
-                <div class="center"><div class="n">86</div><div class="u">分</div></div>
-              </div>
-              <div class="score-side">
-                <div class="line"><span>初始分</span><strong>60</strong></div>
-                <div class="line"><span>本学期</span><strong>+26</strong></div>
-                <div class="line"><span>本班排名</span><strong>#4</strong></div>
-              </div>
-            </div>
-          </div>
-          <div class="section-h"><h4>近期记录</h4><span>查看全部 ›</span></div>
-          <div class="timeline" style="max-height:220px;overflow:hidden">
-            <div class="tl-item">
-              <div class="tl-dot up">+3</div>
-              <div class="tl-body">
-                <div class="reason">课堂助人为乐</div>
-                <div class="when">昨天 14:20 · 李老师</div>
-              </div>
-            </div>
-            <div class="tl-item">
-              <div class="tl-dot down">-2</div>
-              <div class="tl-body">
-                <div class="reason">课间追逐打闹</div>
-                <div class="when">09-28 · 李老师</div>
-              </div>
-            </div>
-            <div class="tl-item">
-              <div class="tl-dot up">+5</div>
-              <div class="tl-body">
-                <div class="reason">升旗仪式主持</div>
-                <div class="when">09-25 · 李老师</div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="tabbar">
-          <div class="tab active">
-            <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span>
-            孩子
-          </div>
-          <div class="tab">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-            绑定
-          </div>
-          <div class="tab">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.5-6 8-6s8 2 8 6"/></svg>
-            我的
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- S03 -->
-    <section class="screen-block" id="s03">
-      <div class="screen-label">
-        <div class="code">S03 · PARENT</div>
-        <h2>绑定孩子</h2>
-        <p>表单有呼吸感；底部提示卡带图标。</p>
-      </div>
-      <div class="phone">
-        <div class="phone-bg leaf"></div>
-        <div class="phone-notch"></div>
-        <div class="status-bar"><span>9:41</span><span class="icons">●●● ▮</span></div>
-        <div class="screen-body no-tab">
-          <div class="back">‹ 返回</div>
-          <div class="nav-row" style="margin-bottom:8px"><h3>绑定孩子</h3></div>
-          <p style="font-size:13px;color:var(--ink-55);line-height:1.55;margin-bottom:18px">输入与花名册一致的姓名和身份证号，核验通过即可查看分数。</p>
-          <div class="field">
-            <label>学生姓名</label>
-            <div class="input">陈一诺</div>
-          </div>
-          <div class="field">
-            <label>身份证号</label>
-            <div class="input">1101012018********</div>
-          </div>
-          <div class="btn btn-primary" style="margin-top:6px">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
-            确认绑定
-          </div>
-          <div class="btn btn-ghost" style="margin-top:10px;height:42px;font-size:14px">继续绑定其他孩子</div>
-          <div class="tip">
-            <div class="ti">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
-            </div>
-            <div>
-              <div class="t">绑定说明</div>
-              <div class="d">父母双方可分别绑定同一孩子。找不到学生时，请先联系班主任确认花名册。</div>
-            </div>
-          </div>
+          <p style="text-align:center;margin-top:22px;font-size:11px;color:var(--ink-35)">如需开通身份，请联系学校</p>
         </div>
       </div>
     </section>
@@ -1105,14 +901,14 @@
       <div class="screen-label">
         <div class="code">S04 · SHARED</div>
         <h2>学生详情（共享）</h2>
-        <p>家长 / 班主任 / 管理员共用此页；头卡 + 全部/加分/减分筛选 + 时间线。班主任另见 S11 评语态。</p>
+        <p>班主任和管理员均可查看学生分数，按加分或减分筛选时间线。班主任评语区见 S11。</p>
       </div>
       <div class="phone">
         <div class="phone-bg"></div>
         <div class="phone-notch"></div>
         <div class="status-bar"><span>9:41</span><span class="icons">●●● ▮</span></div>
         <div class="screen-body no-tab">
-          <div class="back">‹ 我的孩子</div>
+          <div class="back">‹ 返回</div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
             <div style="display:flex;align-items:center;gap:12px">
               <div class="avatar sky">陈</div>
@@ -1256,7 +1052,7 @@
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
             </div>
             <div class="t1">上传 Excel / CSV 花名册</div>
-            <div class="t2">支持批量导入姓名、身份证号、学号</div>
+            <div class="t2">支持批量导入学生姓名和记分记录</div>
           </div>
 
           <div class="btn btn-ghost" style="height:42px;font-size:14px;margin-bottom:10px">下载导入模板</div>
@@ -1881,11 +1677,11 @@
       </div>
     </section>
 
-    <!-- S11b · Parent/admin: same page, no generate when empty -->
+    <!-- S11b · Admin: same page, no generate when empty -->
     <section class="screen-block" id="s11b">
       <div class="screen-label">
-        <div class="code">S11b · SHARED · PARENT</div>
-        <h2>学生详情（家长 / 管理员）</h2>
+        <div class="code">S11b · SHARED · ADMIN</div>
+        <h2>学生详情（管理员）</h2>
         <p>与 S04 / S11 同一页面；无生成按钮。未生成评语时评语区块整块隐藏。</p>
       </div>
       <div class="phone">
@@ -1893,7 +1689,7 @@
         <div class="phone-notch"></div>
         <div class="status-bar"><span>9:41</span><span class="icons">●●● ▮</span></div>
         <div class="screen-body no-tab">
-          <div class="back">‹ 我的孩子</div>
+          <div class="back">‹ 全校排名</div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
             <div style="display:flex;align-items:center;gap:12px">
               <div class="avatar sky">陈</div>

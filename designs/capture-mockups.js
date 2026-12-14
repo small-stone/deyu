@@ -15,8 +15,6 @@ const CHROME =
 
 const SCREENS = [
   "s01",
-  "s02",
-  "s03",
   "s04",
   "s05-setup",
   "s05-roster",
@@ -31,8 +29,6 @@ const SCREENS = [
 
 const NAMES = {
   s01: "s01-role-select",
-  s02: "s02-parent-home",
-  s03: "s03-bind-child",
   s04: "s04-timeline",
   "s05-setup": "s05a-teacher-create-class",
   "s05-roster": "s05b-teacher-upload-roster",

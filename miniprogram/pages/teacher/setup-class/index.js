@@ -9,6 +9,11 @@ Page({
 
   onShow() {
     const authorized = app.requireRole('teacher');
+    if (authorized && app.isDemo()) {
+      this.setData({ authorized: false });
+      app.openRoot('/pages/teacher/main/index');
+      return;
+    }
     this.setData({ authorized });
     if (!authorized) return;
     app.refreshBusiness().then((updated) => {
@@ -26,6 +31,10 @@ Page({
 
   switchRole() {
     if (this.data.authorized && !this.data.submitting) app.switchRole();
+  },
+
+  logout() {
+    if (this.data.authorized && !this.data.submitting) app.logout();
   },
 
   async submit() {

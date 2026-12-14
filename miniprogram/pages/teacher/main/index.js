@@ -12,6 +12,7 @@ const TAB_COMPONENTS = { home: '#teacher-home', students: '#teacher-roster', boa
 Page({
   data: {
     authorized: false,
+    demo: false,
     tab: 'home',
     visited: { home: true, students: false, board: false, profile: false },
   },
@@ -22,7 +23,7 @@ Page({
       app.openRoot('/pages/teacher/setup-class/index');
       return;
     }
-    this.setData({ authorized: true });
+    this.setData({ authorized: true, demo: app.isDemo() });
     this.switchTab(query.tab || 'home', true);
   },
 

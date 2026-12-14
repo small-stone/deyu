@@ -47,6 +47,7 @@
       <text wx:elif="{{roleAccess[item.id]}}" class="arrow">›</text>
     </button>
     <view wx:if="{{message}}" class="choice-message">{{message}}</view>
+    <button wx:if="{{!roleAccess.teacher && !roleAccess.admin}}" class="btn btn-ghost login-button" bindtap="loadIdentity">刷新权限</button>
   </block>
 
   <button
@@ -55,4 +56,10 @@
     bindtap="cancelSwitch"
     disabled="{{!!pendingRole || savingUsername}}"
   >取消切换</button>
+  <button
+    wx:else
+    class="btn btn-ghost login-button"
+    bindtap="leaveLogin"
+    disabled="{{!!pendingRole || savingUsername}}"
+  >{{fromDemo ? '返回体验' : '退出登录'}}</button>
 </view>

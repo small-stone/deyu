@@ -3,7 +3,6 @@ const { gradeOf } = require('../utils/score-bar');
 const INITIAL_SCORE = 60;
 const POINT_SCALE = 100;
 const WEEK_IN_MS = 7 * 24 * 60 * 60 * 1000;
-const ID_NUMBER_FORMAT = /^(?:\d{15}|\d{17}[\dX])$/;
 
 const GRADES = [
   { label: '极差', range: '(<0)', tone: 'rose' },
@@ -18,8 +17,6 @@ const state = {
   classes: [],
   students: [],
   logs: [],
-  parentBindings: [],
-  selectedChildId: null,
   school: {},
   scorePresets: {
     add: [
@@ -161,21 +158,23 @@ function snapshotBusiness() {
   return {
     currentClassId: state.currentClassId,
     classes: state.classes.map((cls) => ({ ...cls })),
-    students: state.students.map((student) => ({ ...student })),
+    students: state.students.map(copyStudent),
     logs: state.logs.slice(),
-    parentBindings: state.parentBindings.slice(),
-    selectedChildId: state.selectedChildId,
   };
+}
+
+function copyStudent({ id, classId, name, score, recentDelta = 0, semesterComment, semesterCommentVariant }) {
+  const student = { id, classId, name, score, recentDelta };
+  if (semesterComment) student.semesterComment = semesterComment;
+  if (semesterCommentVariant != null) student.semesterCommentVariant = semesterCommentVariant;
+  return student;
 }
 
 function replaceBusiness(business) {
   state.currentClassId = business?.currentClassId || null;
   state.classes = business?.classes || [];
-  state.students = (business?.students || []).map(({ studentNo, ...student }) => student);
+  state.students = (business?.students || []).map(copyStudent);
   state.logs = business?.logs || [];
-  state.parentBindings = business?.parentBindings || [];
-  const selectedChildId = business?.selectedChildId ?? state.selectedChildId;
-  state.selectedChildId = state.parentBindings.includes(selectedChildId) ? selectedChildId : null;
   state.school = {};
 }
 
@@ -193,19 +192,6 @@ function getStudentsByClass(classId) {
 
 function getStudent(id) {
   return state.students.find((student) => student.id === id) || null;
-}
-
-function getParentChildren() {
-  return state.parentBindings.map(getStudent).filter(Boolean);
-}
-
-function getSelectedChild() {
-  const children = getParentChildren();
-  return children.find((child) => child.id === state.selectedChildId) || children[0] || null;
-}
-
-function setSelectedChild(id) {
-  if (state.parentBindings.includes(id)) state.selectedChildId = id;
 }
 
 function getLogsForStudent(studentId) {
@@ -239,31 +225,16 @@ function createStudentRecord(classId, name) {
   };
 }
 
-function addStudent(name, idNumber) {
+function addStudent(name) {
   const cls = getCurrentTeacherClass();
   if (!cls) return { ok: false, message: '请先创建班级' };
 
   const studentName = cleanText(name);
-  const number = cleanText(idNumber).toUpperCase();
   if (!studentName) return { ok: false, message: '请输入学生姓名' };
-  if (number && !ID_NUMBER_FORMAT.test(number)) {
-    return { ok: false, message: '请输入有效的身份证号' };
-  }
 
   const student = createStudentRecord(cls.id, studentName);
-  if (number) student.idNumber = number;
   state.students.push(student);
   refreshStatistics();
-  return { ok: true, student };
-}
-
-function setStudentIdNumber(studentId, idNumber) {
-  const student = getStudent(studentId);
-  if (!student || student.classId !== state.currentClassId) return { ok: false, message: '未找到本班学生' };
-  if (student.hasIdNumber) return { ok: false, message: '此学生已设置家长绑定证件号' };
-  const number = cleanText(idNumber).toUpperCase();
-  if (!ID_NUMBER_FORMAT.test(number)) return { ok: false, message: '请输入有效的身份证号' };
-  student.idNumber = number;
   return { ok: true, student };
 }
 
@@ -481,14 +452,10 @@ module.exports = {
   getCurrentTeacherClass,
   getStudentsByClass,
   getStudent,
-  getParentChildren,
-  getSelectedChild,
-  setSelectedChild,
   getLogsForStudent,
   getSemesterComment,
   setSemesterComment,
   addStudent,
-  setStudentIdNumber,
   previewClassImport,
   applyClassImport,
   adjustScore,

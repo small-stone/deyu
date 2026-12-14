@@ -35,13 +35,10 @@ When the active role is admin, the student detail screen SHALL show the same lay
 - **WHEN** the admin opens a student's detail from ranking or another admin entry
 - **THEN** the system shows name, class, score, and timeline, and MUST NOT show a generate-comment control
 
-### Requirement: Parent sees comment only when present
-When the active role is parent, the student detail or equivalent score detail path SHALL show an existing semester comment for the selected bound child as read-only above the timeline. When there is no comment, the comment block MUST be hidden entirely.
+#### Scenario: Admin reads an existing comment
+- **WHEN** the admin opens a student's detail with a saved semester comment
+- **THEN** the comment appears above the timeline as read-only text
 
-#### Scenario: Parent with generated comment
-- **WHEN** the parent opens score detail for a child that already has a semester comment
-- **THEN** the system shows the comment text above the timeline without generate controls
-
-#### Scenario: Parent without comment
-- **WHEN** the parent opens score detail for a child with no semester comment
-- **THEN** the system MUST NOT show the semester comment block
+#### Scenario: Admin opens a detail without a comment
+- **WHEN** the student has no saved semester comment
+- **THEN** the system hides the comment block from the admin

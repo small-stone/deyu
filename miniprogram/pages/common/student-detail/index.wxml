@@ -19,20 +19,6 @@
     </view>
   </view>
 
-  <view class="binding-entry" wx:if="{{isTeacher && !bindingIdConfigured}}">
-    <view class="card" wx:if="{{bindingFormOpen}}">
-      <form class="binding-form" bindsubmit="saveBindingId">
-        <label class="field-label" for="binding-id-number">家长绑定身份证号</label>
-        <input class="input" id="binding-id-number" name="idNumber" password="{{true}}" maxlength="18" placeholder="请输入学生身份证号" />
-        <view class="btn-row binding-actions">
-          <button class="btn btn-ghost" bindtap="closeBindingForm">取消</button>
-          <button class="btn btn-primary" form-type="submit">保存身份证号</button>
-        </view>
-      </form>
-    </view>
-    <button class="btn btn-ghost" wx:else bindtap="openBindingForm" disabled="{{savingBindingId}}">{{savingBindingId ? '正在保存…' : '录入家长绑定证件号'}}</button>
-  </view>
-
   <view class="card comment-block" wx:if="{{showCommentBlock}}">
     <view class="comment-top">
       <view class="comment-title">学期评语</view>

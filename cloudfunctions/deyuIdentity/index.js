@@ -7,7 +7,7 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
 const db = cloud.database({ throwOnNotFound: false });
 const COLLECTION = 'deyu_users';
-const ROLES = ['parent', 'teacher', 'admin'];
+const ROLES = ['teacher', 'admin'];
 const WECHAT_SOURCES = ['wx_client', 'wx_devtools'];
 const MAX_USERNAME_LENGTH = 40;
 
@@ -33,7 +33,7 @@ function getWechatIdentity(context) {
 
 function allowedRoles(account) {
   const grants = Array.isArray(account.roles) ? account.roles : [];
-  return ROLES.filter((role) => role === 'parent' || grants.includes(role));
+  return ROLES.filter((role) => grants.includes(role));
 }
 
 function publicIdentity(account) {
@@ -111,8 +111,7 @@ exports.main = async (event, context) => {
     if (!allowedRoles(account).includes(role)) return deniedRole();
 
     // Check grants in the write query in case an operator revoked this role concurrently.
-    const conditions = Object.assign({}, identity);
-    if (role !== 'parent') conditions.roles = db.command.all([role]);
+    const conditions = { ...identity, roles: db.command.all([role]) };
     const result = await accounts.where(conditions).update({
       data: { activeRole: role, updatedAt: db.serverDate() },
     });

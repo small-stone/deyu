@@ -2,24 +2,30 @@
   <view class="nav-row">
     <view>
       <view class="nav-title">我的</view>
-      <view class="sub">当前身份 · {{roleLabel}}</view>
+      <view class="sub" wx:if="{{demo}}">未登录 · {{roleLabel}}体验</view>
+      <view class="sub" wx:else>当前身份 · {{roleLabel}}</view>
     </view>
   </view>
 
-  <username-editor
-    username="{{username}}"
-    bind:saved="onUsernameSaved"
-    bind:savingchange="onUsernameSavingChange"
-  />
+  <view wx:if="{{demo}}" class="card">
+    <view class="name">当前显示模拟数据</view>
+    <view class="sub">修改仅在本次体验中生效，不会上传。</view>
+    <button class="btn btn-primary profile-action" bindtap="login">微信登录</button>
+  </view>
+  <block wx:else>
+    <username-editor
+      username="{{username}}"
+      bind:saved="onUsernameSaved"
+      bind:savingchange="onUsernameSavingChange"
+    />
 
-  <view class="card profile-card">
-    <view class="row" bindtap="switchRole">
+    <button class="card profile-card" disabled="{{savingUsername}}" bindtap="switchRole">
       <view>
         <view class="name">切换身份</view>
         <view class="meta-t">选择此微信账号已开通的身份</view>
       </view>
       <view class="arrow">›</view>
-    </view>
-  </view>
-
+    </button>
+    <button class="btn btn-ghost profile-action" disabled="{{savingUsername}}" bindtap="logout">退出登录</button>
+  </block>
 </view>

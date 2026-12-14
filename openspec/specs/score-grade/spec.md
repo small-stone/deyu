@@ -61,14 +61,14 @@ Each semester grade SHALL use one solid color that differs from the other four: 
 - **THEN** the grade color is `#C17C74` and the avatar background is `#F6EBE8`
 
 ### Requirement: Grade color surfaces
-A distribution bar, a personal score bar, a score numeral, and a scored student's avatar SHALL use that student's grade color. Buttons, selected chips, the tab bar, and the score ring MUST stay brand green `#0E8F7A`. A class-average bar below 40 MUST stay the existing orange and MUST NOT use the 不及格 color.
+A distribution bar, a personal score bar, a score numeral, and a scored student's avatar SHALL use that student's grade color. Buttons, selected chips, and the tab bar MUST stay brand green `#0E8F7A`. A class-average bar below 40 MUST stay the existing orange and MUST NOT use the 不及格 color.
 
 #### Scenario: Distribution and rank share a grade color
 - **WHEN** a class board shows both the distribution chart and a student who scores 96
 - **THEN** the 优秀 column and that student's numeral and bar are both `#7C9A48`
 
 #### Scenario: Brand chrome stays green
-- **WHEN** a parent or teacher screen shows a primary button, the selected tab, and the score ring beside a 良好 score
+- **WHEN** a teacher screen shows a primary button and the selected tab beside a 良好 score
 - **THEN** those chrome elements stay `#0E8F7A` and the 良好 score uses `#4E947C`
 
 #### Scenario: Class average below 40 stays orange
