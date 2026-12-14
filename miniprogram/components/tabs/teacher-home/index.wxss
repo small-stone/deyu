@@ -56,3 +56,21 @@
 
 .act.a3 .ai { background: var(--gold-soft); color: var(--gold); }
 .act.a4 .ai { background: var(--coral-soft); color: var(--coral); }
+
+.act.bonus-action {
+  display: block;
+  margin: 0 0 20rpx;
+  padding: 24rpx;
+  text-align: left;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.bonus-action::after {
+  border: none;
+}
+
+.bonus-action[disabled] {
+  opacity: 0.65;
+}

@@ -18,6 +18,26 @@
   box-sizing: border-box;
 }
 
+.stat-link {
+  position: relative;
+}
+
+.stat-link::after {
+  content: "";
+  position: absolute;
+  top: 32rpx;
+  right: 26rpx;
+  width: 12rpx;
+  height: 12rpx;
+  border-top: 3rpx solid var(--ink-35);
+  border-right: 3rpx solid var(--ink-35);
+  transform: rotate(45deg);
+}
+
+.stat-pressed {
+  background: var(--brand-mist);
+}
+
 .stat .k {
   font-size: 22rpx;
   color: rgba(27, 46, 42, 0.45);

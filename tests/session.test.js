@@ -83,6 +83,64 @@ test('首次进入班主任首页，体验记分只在本次启动有效', async
   assert.equal(launch(storage).app.store.getStudent(id).score, score);
 });
 
+test('体验班月度奖励先确认人数，取消不计分，连续点击只弹一次', async () => {
+  const { app, calls } = launch();
+  let panel;
+  global.Component = ({ data, methods }) => {
+    panel = { data: { ...data, active: true }, ...methods, setData(patch) { Object.assign(this.data, patch); } };
+  };
+  delete require.cache[require.resolve('../miniprogram/components/tabs/teacher-home/index')];
+  require('../miniprogram/components/tabs/teacher-home/index');
+  panel.refresh();
+  const modals = [];
+  let confirm = false;
+  wx.showModal = async (options) => { modals.push(options); return { confirm }; };
+  wx.showToast = () => {};
+  const tap = (kind) => panel.awardBonus({ currentTarget: { dataset: { kind } } });
+  const before = app.store.snapshotBusiness();
+  const attendance = app.store.previewMonthlyBonus('attendance');
+  await Promise.all([tap('attendance'), tap('attendance')]);
+  assert.equal(modals.length, 1);
+  assert.ok(modals[0].content.includes(`${attendance.studentIds.length} 名上月未迟到早退`));
+  assert.deepEqual(app.store.snapshotBusiness(), before);
+
+  confirm = true;
+  const discipline = app.store.previewMonthlyBonus('discipline');
+  await tap('discipline');
+  assert.ok(modals[1].content.includes(`${discipline.studentIds.length} 名上月无违纪`));
+  for (const student of before.students) {
+    const bonus = discipline.studentIds.includes(student.id) ? 2 : 0;
+    assert.equal(app.store.getStudent(student.id).score, student.score + bonus);
+  }
+  assert.equal(panel.data.stats[1].v, before.classes[0].todayChanges + discipline.studentIds.length);
+  await tap('discipline');
+  assert.equal(modals.length, 2);
+  assert.equal(panel.data.pendingBonus, '');
+  assert.deepEqual(calls, []);
+});
+
+test('登录后月度奖励整班保存一次，失败不改分，重试成功后记录操作老师', async () => {
+  const session = launch();
+  const { app, replies, calls } = session;
+  replies.loadBusiness.business.students = ['甲', '乙'].map((name) => ({
+    id: name, name, classId: cls.id, score: 60,
+  }));
+  session.profile.login();
+  await settle();
+  const plan = app.store.previewMonthlyBonus('attendance');
+  const before = app.store.snapshotBusiness();
+  const success = replies.saveClass;
+  replies.saveClass = { ok: false, message: '保存失败' };
+  assert.equal((await app.writeBusiness('applyMonthlyBonus', plan)).ok, false);
+  assert.deepEqual(app.store.snapshotBusiness(), before);
+  replies.saveClass = success;
+  assert.deepEqual(await app.writeBusiness('applyMonthlyBonus', plan), { ok: true, count: 2 });
+  assert.deepEqual(calls, ['login', 'loadBusiness', 'saveClass', 'saveClass']);
+  const { students, logs } = app.store.snapshotBusiness();
+  assert.deepEqual(students.map(student => student.score), [62, 62]);
+  assert.deepEqual(logs.map(log => log.operatorName), [teacher.username, teacher.username]);
+});
+
 test('没有获授权的身份时可返回体验，不记住登录', async () => {
   const session = launch();
   session.replies.login = { ...teacher, roles: [], role: null };

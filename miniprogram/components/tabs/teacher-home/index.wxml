@@ -42,5 +42,15 @@
       <view class="at">搜学生</view>
       <view class="ad">按姓名搜索</view>
     </view>
+    <button class="act a1 bonus-action" data-kind="attendance" bindtap="awardBonus" disabled="{{!!pendingBonus}}">
+      <view class="ai">勤</view>
+      <view class="at">上月未迟到早退+2分</view>
+      <view class="ad">只看迟到、早退扣分</view>
+    </button>
+    <button class="act a2 bonus-action" data-kind="discipline" bindtap="awardBonus" disabled="{{!!pendingBonus}}">
+      <view class="ai">纪</view>
+      <view class="at">上月无违纪+2分</view>
+      <view class="ad">只看其他扣分</view>
+    </button>
   </view>
 </view>

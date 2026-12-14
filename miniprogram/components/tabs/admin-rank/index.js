@@ -46,8 +46,8 @@ Component({
         const lowest = school.personLow[0];
         if (highest && lowest) {
           stats = [
-            { k: '最高分', v: highest.score, s: highest.name, tone: 'hi' },
-            { k: '最低分', v: lowest.score, s: lowest.name, tone: 'lo' },
+            { k: '最高分', v: highest.score, s: highest.name, tone: 'hi', studentId: highest.studentId },
+            { k: '最低分', v: lowest.score, s: lowest.name, tone: 'lo', studentId: lowest.studentId },
           ];
         }
         const src = this.data.listMode === 'high' ? school.personHigh : school.personLow;

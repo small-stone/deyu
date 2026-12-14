@@ -8,7 +8,7 @@ const roleHomes = {
   teacher: '/pages/teacher/main/index',
   admin: '/pages/admin/main/index',
 };
-const teacherWrites = ['addStudent', 'applyClassImport', 'adjustScore', 'setSemesterComment'];
+const teacherWrites = ['addStudent', 'applyClassImport', 'adjustScore', 'applyMonthlyBonus', 'setSemesterComment'];
 const savedBusinessKeys = ['classes', 'students', 'logs'];
 
 function unpackBusiness(result, role) {
@@ -19,7 +19,8 @@ function unpackBusiness(result, role) {
 }
 
 function applyTeacherWrite(action, args, username) {
-  return action === 'adjustScore' ? store.adjustScore(...args, username) : store[action](...args);
+  if (action === 'adjustScore' || action === 'applyMonthlyBonus') return store[action](...args, username);
+  return store[action](...args);
 }
 
 function prepareTeacherWrite(action, args, username) {

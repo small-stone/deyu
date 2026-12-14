@@ -80,8 +80,10 @@ function summarizeStudents(students, todayChanges) {
     todayChanges,
     high: highest ? highest.score : null,
     highName: highest ? highest.name : '',
+    highStudentId: highest ? highest.id : '',
     low: lowest ? lowest.score : null,
     lowName: lowest ? lowest.name : '',
+    lowStudentId: lowest ? lowest.id : '',
     distribution,
   };
 }
@@ -380,6 +382,21 @@ function isPresetReason(reason) {
     .some((item) => item.name === reason);
 }
 
+function scoreLog(student, delta, reason, operatorName, now, kind = 'l') {
+  const createdAt = dateLabel(now);
+  return {
+    id: newRecordId(kind, student.classId),
+    studentId: student.id,
+    classId: student.classId,
+    delta,
+    reason,
+    when: createdAt,
+    operatorName: cleanText(operatorName),
+    createdAt,
+    recordedAt: now.getTime(),
+  };
+}
+
 function adjustScore(studentId, delta, reason, operatorName) {
   const student = getStudent(studentId);
   if (!student || student.classId !== state.currentClassId) return { ok: false, message: '未找到本班学生' };
@@ -395,23 +412,62 @@ function adjustScore(studentId, delta, reason, operatorName) {
     return { ok: false, message: '事由至少 4 个字' };
   }
 
-  const now = new Date();
-  const recordedAt = now.getTime();
-  const createdAt = dateLabel(now);
   student.score = score / POINT_SCALE;
-  state.logs.unshift({
-    id: newRecordId('l', student.classId),
-    studentId,
-    classId: student.classId,
-    delta: points / POINT_SCALE,
-    reason: text,
-    when: createdAt,
-    operatorName: cleanText(operatorName),
-    createdAt,
-    recordedAt,
-  });
+  state.logs.unshift(scoreLog(student, points / POINT_SCALE, text, operatorName, new Date()));
   refreshStatistics();
   return { ok: true, student };
+}
+
+function previewMonthlyBonus(kind, now = new Date()) {
+  if (kind !== 'attendance' && kind !== 'discipline') return { ok: false, message: '无效的奖励类型' };
+  const cls = getCurrentTeacherClass();
+  if (!cls) return { ok: false, message: '请先创建班级' };
+  const roster = getStudentsByClass(cls.id);
+  if (!roster.length) return { ok: false, message: '本班暂无学生' };
+
+  const previous = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const month = dateLabel(previous).slice(0, 7);
+  const monthLabel = `${previous.getFullYear()}年${previous.getMonth() + 1}月`;
+  const label = kind === 'attendance' ? '未迟到早退' : '无违纪';
+  // The log ID survives cloud saves, so a later batch can skip prior recipients.
+  const logKind = `bonus-${kind}-${month}`;
+  const excluded = new Set();
+  const awarded = new Set();
+  for (const log of state.logs) {
+    if (log.classId !== cls.id) continue;
+    if (log.id.startsWith(`${logKind}-`)) awarded.add(log.studentId);
+    if (log.delta >= 0 || !log.createdAt.startsWith(`${month}-`)) continue;
+    const attendance = /迟到|早退/.test(log.reason.replace(/\s/g, ''));
+    if (attendance === (kind === 'attendance')) excluded.add(log.studentId);
+  }
+
+  const eligible = roster.filter((student) => !excluded.has(student.id));
+  if (!eligible.length) return { ok: false, message: '上月没有符合条件的学生' };
+  const studentIds = eligible.map((student) => student.id).filter((id) => !awarded.has(id));
+  if (!studentIds.length) return { ok: false, message: '符合条件的学生均已加分' };
+  return { ok: true, classId: cls.id, kind, month, monthLabel, label, logKind, studentIds };
+}
+
+function applyMonthlyBonus(preview, operatorName, now = new Date()) {
+  const plan = previewMonthlyBonus(preview?.kind, now);
+  if (!plan.ok) return plan;
+  if (plan.classId !== preview.classId || plan.month !== preview.month
+    || plan.studentIds.length !== preview.studentIds?.length
+    || plan.studentIds.some((id, index) => id !== preview.studentIds[index])) {
+    return { ok: false, message: '月份或学生名单已变更，请重新确认' };
+  }
+
+  const ids = new Set(plan.studentIds);
+  const students = getStudentsByClass(plan.classId).filter((student) => ids.has(student.id));
+  const scores = students.map((student) => Math.round(student.score * POINT_SCALE) + 2 * POINT_SCALE);
+  if (!scores.every(Number.isSafeInteger)) return { ok: false, message: '学生累计积分超出范围' };
+
+  const reason = plan.monthLabel + plan.label;
+  const logs = students.map((student) => scoreLog(student, 2, reason, operatorName, now, plan.logKind));
+  students.forEach((student, index) => { student.score = scores[index] / POINT_SCALE; });
+  state.logs = logs.concat(state.logs);
+  refreshStatistics();
+  return { ok: true, count: students.length };
 }
 
 function getTeacherHomeStats() {
@@ -459,6 +515,8 @@ module.exports = {
   previewClassImport,
   applyClassImport,
   adjustScore,
+  previewMonthlyBonus,
+  applyMonthlyBonus,
   getTeacherHomeStats,
   getClassBoard,
 };

@@ -1,5 +1,13 @@
 <view class="stat-grid">
-  <view class="stat {{item.tone || ''}}" wx:for="{{items}}" wx:key="k">
+  <view
+    wx:for="{{items}}"
+    wx:key="k"
+    class="stat {{item.tone || ''}} {{item.studentId ? 'stat-link' : ''}}"
+    data-student-id="{{item.studentId || ''}}"
+    bindtap="openStudent"
+    hover-class="{{item.studentId ? 'stat-pressed' : 'none'}}"
+    aria-role="{{item.studentId ? 'button' : ''}}"
+  >
     <view class="k">{{item.k}}</view>
     <view class="v {{item.tone || ''}}">{{item.v}}</view>
     <view class="s" wx:if="{{item.s}}">{{item.s}}</view>

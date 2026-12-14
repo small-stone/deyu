@@ -1,5 +1,5 @@
 const store = require('../../../data/store');
-const { gradeOf, personalBarWidth } = require('../../../utils/score-bar');
+const { classScoreCards, gradeOf, personalBarWidth } = require('../../../utils/score-bar');
 
 Component({
   options: {
@@ -17,13 +17,9 @@ Component({
       if (!board) return;
       const cls = board.class;
       const list = this.data.listMode === 'high' ? board.highList : board.lowList;
-      const hasStudents = cls.studentCount > 0;
       this.setData({
         className: cls.name,
-        stats: [
-          { k: '最高分', v: hasStudents ? cls.high : '—', s: cls.highName, tone: 'hi' },
-          { k: '最低分', v: hasStudents ? cls.low : '—', s: cls.lowName, tone: 'lo' },
-        ],
+        stats: classScoreCards(cls),
         distribution: cls.distribution || [],
         list: list.map((s, i) => Object.assign({}, s, {
           rank: i + 1,
