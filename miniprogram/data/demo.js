@@ -1,3 +1,5 @@
+const { localDateTime } = require('../utils/format');
+
 // 距今天数、分值、事由、参与学生。每次体验都从同一份记分记录重新计算。
 const events = [
   [0, 2, '协助布置班级读书角', '林知夏 周予安 陈乐'],
@@ -24,11 +26,6 @@ const events = [
   [30, 3, '担任新生校园向导', '林知夏 沈明轩 许晨曦 周予安 徐一诺 苏晴'],
 ];
 
-function dateLabel(date) {
-  const pad = (n) => String(n).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
-
 function createDemoBusiness() {
   const cls = { id: 'demo-class', name: '体验班', teacherName: '体验老师', revision: 0 };
   const now = new Date();
@@ -38,7 +35,7 @@ function createDemoBusiness() {
     const date = new Date(now);
     date.setDate(now.getDate() - daysAgo);
     if (daysAgo) date.setHours(16, 30, 0, 0);
-    const createdAt = dateLabel(date);
+    const createdAt = localDateTime(date);
     for (const name of names.split(' ')) {
       if (!roster.has(name)) {
         roster.set(name, { id: `demo-s-${roster.size + 1}`, classId: cls.id, name, score: 60 });

@@ -50,7 +50,6 @@
   letter-spacing: -0.03em;
 }
 
-.score-big.gold { color: var(--gold); }
 .score-big.violet { color: var(--grade-excellent); }
 .score-big.brand { color: var(--grade-good); }
 .score-big.sky { color: var(--grade-pass); }

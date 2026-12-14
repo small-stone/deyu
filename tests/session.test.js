@@ -39,6 +39,7 @@ function launch(storage = new Map()) {
     setStorageSync: (key, value) => storage.set(key, value),
     removeStorageSync: (key) => storage.delete(key),
     setNavigationBarTitle() {},
+    showToast() {},
     navigateTo: open,
     reLaunch(options) { page.onUnload?.(); open(options); },
     navigateBack: () => page.onUnload(),
@@ -74,7 +75,7 @@ test('首次进入班主任首页，体验记分只在本次启动有效', async
   assert.equal(app.store.getStudent(id).score, score + 1.5);
   assert.ok(app.store.getLogsForStudent(id).some(log => log.reason === '协助同学' && log.delta === 1.5));
   assert.ok((await app.writeBusiness('setSemesterComment', id, '课堂表现良好', 0)).ok);
-  assert.equal(app.store.getSemesterComment(id), '课堂表现良好');
+  assert.equal(app.store.getStudent(id).semesterComment, '课堂表现良好');
   assert.ok((await app.writeBusiness('applyClassImport', { students: [{ name: '导入学生', records: [] }] })).ok);
   assert.equal((await app.writeBusiness('createClass', '新班级')).ok, false);
   assert.equal(await app.refreshBusiness(), false);
@@ -92,6 +93,7 @@ test('体验班月度奖励先确认人数，取消不计分，连续点击只�
   delete require.cache[require.resolve('../miniprogram/components/tabs/teacher-home/index')];
   require('../miniprogram/components/tabs/teacher-home/index');
   panel.refresh();
+  const todayChanges = panel.data.stats.find(({ k }) => k === '今日变动').v;
   const modals = [];
   let confirm = false;
   wx.showModal = async (options) => { modals.push(options); return { confirm }; };
@@ -112,7 +114,7 @@ test('体验班月度奖励先确认人数，取消不计分，连续点击只�
     const bonus = discipline.studentIds.includes(student.id) ? 2 : 0;
     assert.equal(app.store.getStudent(student.id).score, student.score + bonus);
   }
-  assert.equal(panel.data.stats[1].v, before.classes[0].todayChanges + discipline.studentIds.length);
+  assert.equal(panel.data.stats.find(({ k }) => k === '今日变动').v, todayChanges + discipline.studentIds.length);
   await tap('discipline');
   assert.equal(modals.length, 2);
   assert.equal(panel.data.pendingBonus, '');
@@ -204,6 +206,53 @@ test('从我的登录，选择已授权身份后下次自动登录，退出后�
   await settle();
   assert.ok(last.app.isDemo());
   assert.deepEqual(last.calls, []);
+});
+
+test('班级交接后关闭旧表单，跳转完成前重试也不会把学生加到新班', async () => {
+  const session = launch();
+  session.profile.login();
+  await settle();
+  wx.navigateTo({ url: '/pages/teacher/add-student/index' });
+  const form = session.page;
+  form.onName({ detail: { value: '原班学生' } });
+  const redirects = [];
+  wx.reLaunch = ({ url }) => redirects.push(url);
+  session.replies.saveClass = { ok: false, code: 'BUSINESS_CONFLICT' };
+  session.replies.loadBusiness.business = {
+    currentClassId: 'new', classes: [{ ...cls, id: 'new' }], students: [], logs: [],
+  };
+  await form.submit();
+  assert.equal(session.app.store.getCurrentTeacherClass().id, 'new');
+  assert.deepEqual(redirects, [home]);
+  await form.submit();
+  assert.deepEqual(session.calls, ['login', 'loadBusiness', 'saveClass', 'loadBusiness']);
+});
+
+test('保存冲突后重新加载遇到撤权，清除原班级并返回身份选择', async () => {
+  const session = launch();
+  const { app, replies } = session;
+  session.profile.login();
+  await settle();
+  replies.saveClass = { ok: false, code: 'BUSINESS_CONFLICT' };
+  replies.loadBusiness = { ok: false, code: 'ROLE_FORBIDDEN' };
+  replies.login = { ...teacher, role: null, roles: [] };
+  assert.equal((await app.writeBusiness('addStudent', '临时学生')).ok, false);
+  await settle();
+  assert.equal(app.getRole(), null);
+  assert.equal(app.store.getCurrentTeacherClass(), null);
+  assert.equal(session.page.data.status, 'choose');
+  assert.deepEqual(session.page.data.roleAccess, {});
+});
+
+test('协管老师更新昵称不覆盖云端班主任姓名', async () => {
+  const { app, replies, profile } = launch();
+  replies.login = { ...teacher, username: '协管老师' };
+  replies.setUsername = { ...teacher, username: '新昵称' };
+  profile.login();
+  await settle();
+  await app.saveUsername('新昵称');
+  assert.equal(app.globalData.identity.username, '新昵称');
+  assert.equal(app.store.getCurrentTeacherClass().teacherName, cls.teacherName);
 });
 
 for (const action of ['login', 'loadBusiness']) {

@@ -1,3 +1,5 @@
+const { localDate, normalizeDigits } = require('./format');
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 const DATE_HEADERS = ['月份', '日期', '记录日期', '时间'];
 const REASON_HEADERS = ['考核项目', '事由', '加减分事由'];
@@ -53,7 +55,7 @@ function getMetadata(sheet, headerRow, sheetName) {
     });
   }
 
-  const classCode = (fields.className || '').match(/^(\d+)\s*班?$/);
+  const classCode = normalizeDigits(fields.className || '').match(/^(\d+)\s*班?$/);
   return {
     name: fields.name || sheetName.trim(),
     className: classCode ? classCode[1] : '',
@@ -61,7 +63,7 @@ function getMetadata(sheet, headerRow, sheetName) {
 }
 
 function classFromFilename(filename) {
-  const name = String(filename || '').replace(/\.xlsx$/i, '');
+  const name = normalizeDigits(String(filename || '')).replace(/\.xlsx$/i, '');
   const labeledClass = name.match(/(\d{1,8})\s*班/);
   if (labeledClass) return labeledClass[1];
   const match = name.match(/[（(]\s*(\d{2,6})\s*[）)]\s*$/);
@@ -74,8 +76,7 @@ function isSummaryRow(sheet, row) {
 }
 
 function readDelta(cell) {
-  const normalized = cellText(cell)
-    .replace(/[０-９]/g, (digit) => String(digit.charCodeAt(0) - 0xFF10))
+  const normalized = normalizeDigits(cellText(cell))
     .replace(/[＋]/g, '+')
     .replace(/[－−]/g, '-')
     .replace(/．/g, '.');
@@ -90,8 +91,7 @@ function textDate(year, month, day) {
   if (year < 1900 || year > 2100 || month < 1 || month > 12 || day < 1 || day > 31) return null;
   const date = new Date(year, month - 1, day);
   if (date.getMonth() !== month - 1 || date.getDate() !== day) return null;
-  const pad = (value) => String(value).padStart(2, '0');
-  return { dateAt: date.getTime(), dateText: `${year}-${pad(month)}-${pad(day)}` };
+  return { dateAt: date.getTime(), dateText: localDate(date) };
 }
 
 function readDateWithoutYear(text, year, original) {
@@ -142,6 +142,13 @@ function readDate(cell, use1904, currentYear) {
 
 function readRecords(sheet, sheetName, headerRow, use1904, currentYear, warnings) {
   const occurrences = new Map();
+  function nextKey(sourceDate, reason, delta) {
+    const signature = JSON.stringify([sourceDate, reason, delta]);
+    const occurrence = (occurrences.get(signature) || 0) + 1;
+    occurrences.set(signature, occurrence);
+    return `${signature}#${occurrence}`;
+  }
+
   const records = [];
   const rows = [...new Set(Object.keys(sheet)
     .filter((key) => /^[BG][1-9]\d*$/.test(key))
@@ -161,24 +168,24 @@ function readRecords(sheet, sheetName, headerRow, use1904, currentYear, warnings
       return;
     }
     const { dateAt, dateText, sourceDate = dateText } = readDate(sheet[`A${row}`], use1904, currentYear);
-    const signature = JSON.stringify([sourceDate, reason, delta]);
-    const occurrence = (occurrences.get(signature) || 0) + 1;
-    occurrences.set(signature, occurrence);
-    records.push({ delta, reason, dateText, dateAt, sourceKey: `${signature}#${occurrence}` });
+    records.push({ delta, reason, dateText, dateAt, sourceDate });
   });
 
   // Leading blanks use the first known date. Later blanks use the preceding known date.
   let nearbyDate = records.find((record) => record.dateAt !== null);
-  records.forEach((record) => {
+  return records.map((record) => {
+    const { delta, reason, sourceDate, dateAt, dateText } = record;
     if (record.dateAt !== null) {
       nearbyDate = record;
     } else if (!record.dateText && nearbyDate) {
-      record.dateAt = nearbyDate.dateAt;
-      record.dateText = nearbyDate.dateText;
+      return {
+        delta, reason, dateAt: nearbyDate.dateAt, dateText: nearbyDate.dateText,
+        sourceKey: nextKey(['inherited', nearbyDate.sourceDate], reason, delta),
+        inherited: true,
+      };
     }
+    return { delta, reason, dateAt, dateText, sourceKey: nextKey(sourceDate, reason, delta) };
   });
-
-  return records;
 }
 
 function parseMoralScoreWorkbook(workbook, filename) {

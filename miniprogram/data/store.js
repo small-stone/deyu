@@ -1,4 +1,5 @@
 const { gradeOf } = require('../utils/score-bar');
+const { localDate, localDateTime, normalizeDigits } = require('../utils/format');
 
 const INITIAL_SCORE = 60;
 const POINT_SCALE = 100;
@@ -17,7 +18,6 @@ const state = {
   classes: [],
   students: [],
   logs: [],
-  school: {},
   scorePresets: {
     add: [
       { name: '月内无迟到早退', points: 2 },
@@ -46,11 +46,6 @@ function newRecordId(kind, classId) {
 
 function cleanText(value) {
   return value == null ? '' : String(value).trim();
-}
-
-function dateLabel(date) {
-  const pad = (number) => String(number).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
 function summarizeStudents(students, todayChanges) {
@@ -88,9 +83,9 @@ function summarizeStudents(students, todayChanges) {
   };
 }
 
-function attentionRow(student, className) {
-  const delta = `${student.recentDelta > 0 ? '+' : ''}${student.recentDelta}`;
-  const recent = `近 7 日 ${delta} 分`;
+function attentionRow(student, recentPoints, className) {
+  const delta = (recentPoints.get(student.id) || 0) / POINT_SCALE;
+  const recent = `近 7 日 ${delta > 0 ? '+' : ''}${delta} 分`;
   return {
     id: student.id,
     studentId: student.id,
@@ -102,58 +97,65 @@ function attentionRow(student, className) {
   };
 }
 
-function refreshStatistics() {
+function summarizeActivity() {
   const now = new Date();
-  const today = dateLabel(now).slice(0, 10);
-  const weekStart = now.getTime() - WEEK_IN_MS;
-  const changesByClass = {};
-  const recentPoints = {};
+  const nowMs = now.getTime();
+  const today = localDate(now);
+  const weekStart = nowMs - WEEK_IN_MS;
+  const changesByClass = new Map();
+  const recentPoints = new Map();
   let todayChanges = 0;
 
   state.logs.forEach((log) => {
-    if (log.createdAt.slice(0, 10) === today) {
+    if (log.createdAt.startsWith(today)) {
       todayChanges += 1;
-      changesByClass[log.classId] = (changesByClass[log.classId] || 0) + 1;
+      changesByClass.set(log.classId, (changesByClass.get(log.classId) || 0) + 1);
     }
-    if (Number.isFinite(log.recordedAt) && log.recordedAt >= weekStart && log.recordedAt <= now.getTime()) {
-      recentPoints[log.studentId] = (recentPoints[log.studentId] || 0) + Math.round(log.delta * POINT_SCALE);
+    if (Number.isFinite(log.recordedAt) && log.recordedAt >= weekStart && log.recordedAt <= nowMs) {
+      recentPoints.set(log.studentId, (recentPoints.get(log.studentId) || 0) + Math.round(log.delta * POINT_SCALE));
     }
   });
 
-  state.students.forEach((student) => {
-    student.recentDelta = (recentPoints[student.id] || 0) / POINT_SCALE;
-  });
+  return { changesByClass, todayChanges, recentPoints };
+}
 
-  const classNames = {};
-  state.classes.forEach((cls) => {
-    classNames[cls.id] = cls.name;
-    Object.assign(cls, summarizeStudents(getStudentsByClass(cls.id), changesByClass[cls.id] || 0));
+function getClassSummaries(changesByClass = new Map()) {
+  const rosters = new Map(state.classes.map((cls) => [cls.id, []]));
+  for (const student of state.students) rosters.get(student.classId)?.push(student);
+  return state.classes.map((cls) => {
+    const summary = summarizeStudents(rosters.get(cls.id), changesByClass.get(cls.id) || 0);
+    return { ...cls, ...summary };
   });
+}
 
+function getState() {
+  const { changesByClass, todayChanges, recentPoints } = summarizeActivity();
+  const classes = getClassSummaries(changesByClass);
+  const classNames = new Map(classes.map((cls) => [cls.id, cls.name]));
   const highStudents = state.students.slice().sort((a, b) => b.score - a.score);
   const lowStudents = state.students.slice().sort((a, b) => a.score - b.score);
   const rankedStudent = (student) => ({
     studentId: student.id,
     classId: student.classId,
-    name: `${student.name} · ${classNames[student.classId]}`,
+    name: `${student.name} · ${classNames.get(student.classId)}`,
     score: student.score,
   });
 
-  state.school = Object.assign(summarizeStudents(state.students, todayChanges), {
-    classCount: state.classes.length,
-    classRank: state.classes
+  const school = Object.assign(summarizeStudents(state.students, todayChanges), {
+    classCount: classes.length,
+    classRank: classes
       .filter((cls) => cls.studentCount)
       .sort((a, b) => b.avg - a.avg)
       .map((cls) => ({ id: cls.id, name: cls.name, score: cls.avg })),
     personHigh: highStudents.slice(0, 8).map(rankedStudent),
     personLow: lowStudents.slice(0, 8).map(rankedStudent),
-    lowAttention: lowStudents.slice(0, 8).map((student) => attentionRow(student, classNames[student.classId])),
+    lowAttention: lowStudents.slice(0, 8).map((student) => attentionRow(student, recentPoints, classNames.get(student.classId))),
   });
+  return { ...state, classes, school };
 }
 
-function getState() {
-  refreshStatistics();
-  return state;
+function getScorePresets(mode) {
+  return state.scorePresets[mode];
 }
 
 function snapshotBusiness() {
@@ -165,8 +167,8 @@ function snapshotBusiness() {
   };
 }
 
-function copyStudent({ id, classId, name, score, recentDelta = 0, semesterComment, semesterCommentVariant }) {
-  const student = { id, classId, name, score, recentDelta };
+function copyStudent({ id, classId, name, score, semesterComment, semesterCommentVariant }) {
+  const student = { id, classId, name, score };
   if (semesterComment) student.semesterComment = semesterComment;
   if (semesterCommentVariant != null) student.semesterCommentVariant = semesterCommentVariant;
   return student;
@@ -177,7 +179,6 @@ function replaceBusiness(business) {
   state.classes = business?.classes || [];
   state.students = (business?.students || []).map(copyStudent);
   state.logs = business?.logs || [];
-  state.school = {};
 }
 
 function getClass(classId) {
@@ -202,11 +203,6 @@ function getLogsForStudent(studentId) {
     .sort((a, b) => timestamp(b) - timestamp(a));
 }
 
-function getSemesterComment(studentId) {
-  const student = getStudent(studentId);
-  return (student && student.semesterComment) || null;
-}
-
 function setSemesterComment(studentId, text, variantIndex) {
   const student = getStudent(studentId);
   if (!student || student.classId !== state.currentClassId) return { ok: false, message: '未找到本班学生' };
@@ -223,7 +219,6 @@ function createStudentRecord(classId, name) {
     name,
     score: INITIAL_SCORE,
     classId,
-    recentDelta: 0,
   };
 }
 
@@ -236,30 +231,37 @@ function addStudent(name) {
 
   const student = createStudentRecord(cls.id, studentName);
   state.students.push(student);
-  refreshStatistics();
   return { ok: true, student };
 }
 
 function normalizeClassName(name) {
-  return cleanText(name).replace(/\s+/g, '')
-    .replace(/[０-９]/g, (digit) => String(digit.charCodeAt(0) - 0xff10)).replace(/班$/, '');
+  return normalizeDigits(cleanText(name)).replace(/\s+/g, '').replace(/班$/, '');
 }
 
-function findImportStudent(roster, name) {
-  const matches = roster.filter((student) => cleanText(student.name) === name);
-  if (matches.length > 1) throw new Error(`本班有多位名为「${name}」的学生，无法按姓名导入`);
-  return matches[0] || null;
-}
-
-function planImportRecords(records, student, name) {
-  if (!Array.isArray(records)) throw new Error(`「${name}」的记分记录无效`);
-  const existing = new Set();
-  if (student) {
-    state.logs.forEach((log) => {
-      if (log.studentId === student.id && log.importSourceKey) existing.add(log.importSourceKey);
-    });
+function indexClassImports(classId) {
+  const roster = new Map();
+  for (const student of getStudentsByClass(classId)) {
+    const name = cleanText(student.name);
+    roster.set(name, roster.has(name) ? null : student);
   }
-  const keys = new Set();
+  const imported = new Map();
+  for (const log of state.logs) {
+    if (log.classId !== classId || !log.importSourceKey) continue;
+    if (!imported.has(log.studentId)) imported.set(log.studentId, { keys: new Set(), legacy: new Map() });
+    const { keys, legacy } = imported.get(log.studentId);
+    // 旧版在补齐日期前就生成了去重键，需按实际日期和出现次数匹配，不能依赖原表行序。
+    if (log.createdAt && log.importSourceKey.startsWith('["",')) {
+      const key = JSON.stringify([log.createdAt, log.reason, log.delta]);
+      legacy.set(key, (legacy.get(key) || 0) + 1);
+    } else {
+      keys.add(log.importSourceKey);
+    }
+  }
+  return { roster, imported };
+}
+
+function planImportRecords(records, student, name, { keys = new Set(), legacy } = {}) {
+  if (!Array.isArray(records)) throw new Error(`「${name}」的记分记录无效`);
   const newRecords = [];
   let scoreUnits = Math.round((student ? student.score : INITIAL_SCORE) * POINT_SCALE);
   let duplicateCount = 0;
@@ -277,14 +279,24 @@ function planImportRecords(records, student, name) {
     if (dateAt != null && (!Number.isFinite(dateAt) || !Number.isFinite(new Date(dateAt).getTime()))) {
       throw new Error(`「${name}」有无效的记分日期`);
     }
-    if (keys.has(sourceKey) || existing.has(sourceKey)) {
+    const createdAt = dateAt == null ? '' : localDate(new Date(dateAt));
+    if (keys.has(sourceKey)) {
       duplicateCount += 1;
       return;
     }
     keys.add(sourceKey);
+    if (record.inherited && legacy?.size) {
+      const key = JSON.stringify([createdAt, reason, delta]);
+      const remaining = legacy.get(key);
+      if (remaining) {
+        legacy.set(key, remaining - 1);
+        duplicateCount += 1;
+        return;
+      }
+    }
     scoreUnits += units;
     if (!Number.isSafeInteger(scoreUnits)) throw new Error(`「${name}」的累计积分超出范围`);
-    newRecords.push({ delta: units / POINT_SCALE, reason, dateAt, dateText: cleanText(record.dateText), sourceKey });
+    newRecords.push({ delta: units / POINT_SCALE, reason, dateAt, createdAt, dateText: cleanText(record.dateText), sourceKey });
   });
   return { score: scoreUnits / POINT_SCALE, newRecords, duplicateCount };
 }
@@ -301,7 +313,7 @@ function planClassImport(workbook, expectedClassId) {
     throw new Error(`文件中的班级是「${workbook.className}」，请切换到该班级再导入`);
   }
 
-  const roster = getStudentsByClass(cls.id);
+  const { roster, imported } = indexClassImports(cls.id);
   const names = new Set();
   const counts = { newStudents: 0, existingStudents: 0, newRecords: 0, duplicateRecords: 0 };
   const students = workbook.students.map((entry) => {
@@ -310,8 +322,9 @@ function planClassImport(workbook, expectedClassId) {
     if (names.has(name)) throw new Error(`文件中有多位名为「${name}」的学生，无法按姓名导入`);
     names.add(name);
 
-    const student = findImportStudent(roster, name);
-    const records = planImportRecords(entry.records, student, name);
+    const student = roster.get(name);
+    if (student === null) throw new Error(`本班有多位名为「${name}」的学生，无法按姓名导入`);
+    const records = planImportRecords(entry.records, student, name, imported.get(student?.id));
     counts[student ? 'existingStudents' : 'newStudents'] += 1;
     counts.newRecords += records.newRecords.length;
     counts.duplicateRecords += records.duplicateCount;
@@ -328,10 +341,9 @@ function classImportResult(plan) {
   return {
     ok: true,
     classId: plan.cls.id,
-    className: plan.cls.name,
     hasChanges: plan.counts.newStudents > 0 || plan.counts.newRecords > 0,
-    students: plan.students.map(({ student, name, recordCount, duplicateCount }) => ({
-      name, state: student ? 'existing' : 'new', recordCount, duplicateCount,
+    students: plan.students.map(({ student, name, recordCount }) => ({
+      name, state: student ? 'existing' : 'new', recordCount,
     })),
     counts: plan.counts,
   };
@@ -358,7 +370,7 @@ function applyClassImport(workbook, expectedClassId) {
     if (!entry.student) state.students.push(student);
     student.score = entry.score;
     entry.newRecords.forEach((record) => {
-      const createdAt = record.dateAt == null ? '' : dateLabel(new Date(record.dateAt)).slice(0, 10);
+      const { createdAt } = record;
       state.logs.push({
         id: newRecordId('l', plan.cls.id),
         studentId: student.id,
@@ -373,7 +385,6 @@ function applyClassImport(workbook, expectedClassId) {
       });
     });
   });
-  refreshStatistics();
   return classImportResult(plan);
 }
 
@@ -383,7 +394,7 @@ function isPresetReason(reason) {
 }
 
 function scoreLog(student, delta, reason, operatorName, now, kind = 'l') {
-  const createdAt = dateLabel(now);
+  const createdAt = localDateTime(now);
   return {
     id: newRecordId(kind, student.classId),
     studentId: student.id,
@@ -414,7 +425,6 @@ function adjustScore(studentId, delta, reason, operatorName) {
 
   student.score = score / POINT_SCALE;
   state.logs.unshift(scoreLog(student, points / POINT_SCALE, text, operatorName, new Date()));
-  refreshStatistics();
   return { ok: true, student };
 }
 
@@ -426,7 +436,7 @@ function previewMonthlyBonus(kind, now = new Date()) {
   if (!roster.length) return { ok: false, message: '本班暂无学生' };
 
   const previous = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-  const month = dateLabel(previous).slice(0, 7);
+  const month = localDate(previous).slice(0, 7);
   const monthLabel = `${previous.getFullYear()}年${previous.getMonth() + 1}月`;
   const label = kind === 'attendance' ? '未迟到早退' : '无违纪';
   // The log ID survives cloud saves, so a later batch can skip prior recipients.
@@ -466,42 +476,43 @@ function applyMonthlyBonus(preview, operatorName, now = new Date()) {
   const logs = students.map((student) => scoreLog(student, 2, reason, operatorName, now, plan.logKind));
   students.forEach((student, index) => { student.score = scores[index] / POINT_SCALE; });
   state.logs = logs.concat(state.logs);
-  refreshStatistics();
   return { ok: true, count: students.length };
 }
 
 function getTeacherHomeStats() {
   const cls = getCurrentTeacherClass();
   if (!cls) return null;
-  refreshStatistics();
-  const attention = getStudentsByClass(cls.id)
+  const { changesByClass, recentPoints } = summarizeActivity();
+  const students = getStudentsByClass(cls.id);
+  const summary = summarizeStudents(students, changesByClass.get(cls.id) || 0);
+  const attention = students
     .sort((a, b) => a.score - b.score)
     .slice(0, 2)
-    .map((student) => attentionRow(student));
+    .map((student) => attentionRow(student, recentPoints));
   return {
-    class: cls,
+    class: { ...cls, ...summary },
     attention,
-    studentCount: cls.studentCount,
   };
 }
 
 function getClassBoard(classId) {
   const cls = classId ? getClass(classId) : getCurrentTeacherClass();
   if (!cls) return null;
-  refreshStatistics();
   const students = getStudentsByClass(cls.id);
+  const summary = summarizeStudents(students);
   const high = students.slice().sort((a, b) => b.score - a.score);
   const low = students.sort((a, b) => a.score - b.score);
   return {
-    class: cls,
+    class: { ...cls, ...summary },
     highList: high.slice(0, 8),
     lowList: low.slice(0, 8),
-    distribution: cls.distribution,
   };
 }
 
 module.exports = {
   getState,
+  getClassSummaries,
+  getScorePresets,
   snapshotBusiness,
   replaceBusiness,
   getClass,
@@ -509,7 +520,6 @@ module.exports = {
   getStudentsByClass,
   getStudent,
   getLogsForStudent,
-  getSemesterComment,
   setSemesterComment,
   addStudent,
   previewClassImport,

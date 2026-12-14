@@ -1,5 +1,6 @@
 /** app.wxss — design tokens from designs/index.html v3 */
-page {
+page,
+.shell {
   --brand: #0E8F7A;
   --brand-deep: #0A6B5C;
   --brand-soft: #DDF4EE;
@@ -12,8 +13,6 @@ page {
   --sky-soft: #E8F3F6;
   --rose: #B4233C;
   --rose-soft: #F8E4E7;
-  --violet: #6C4FD3;
-  --violet-soft: #EFEAFF;
   --grade-poor: #C17C74;
   --grade-poor-soft: #F6EBE8;
   --grade-fail: #D0A56A;
@@ -37,13 +36,21 @@ page {
 
   background: var(--bg);
   color: var(--ink);
+}
+
+page {
   font-size: 28rpx;
   min-height: 100%;
   box-sizing: border-box;
 }
 
+.shell,
 .page {
   min-height: 100vh;
+}
+
+.shell .body,
+.page {
   padding: 24rpx 36rpx 0;
   box-sizing: border-box;
   padding-bottom: calc(140rpx + env(safe-area-inset-bottom));
@@ -60,7 +67,6 @@ page {
   margin-bottom: 24rpx;
 }
 
-.nav-row h3,
 .nav-title {
   font-size: 40rpx;
   font-weight: 700;
@@ -68,7 +74,6 @@ page {
   line-height: 1.2;
 }
 
-.nav-sub,
 .sub {
   margin-top: 6rpx;
   font-size: 24rpx;
@@ -90,14 +95,12 @@ page {
   margin: 28rpx 0 16rpx;
 }
 
-.section-h h4,
 .section-title {
   font-size: 28rpx;
   font-weight: 700;
 }
 
-.section-h .more,
-.section-h span {
+.section-h .more {
   font-size: 24rpx;
   color: var(--brand);
   font-weight: 600;
@@ -120,7 +123,6 @@ page {
 
 .avatar.brand { background: var(--grade-good-soft); color: var(--grade-good); }
 .avatar.coral { background: var(--grade-fail-soft); color: var(--grade-fail); }
-.avatar.gold { background: var(--gold-soft); color: var(--gold); }
 .avatar.violet { background: var(--grade-excellent-soft); color: var(--grade-excellent); }
 .avatar.sky { background: var(--grade-pass-soft); color: var(--grade-pass); }
 .avatar.rose { background: var(--grade-poor-soft); color: var(--grade-poor); }
@@ -176,13 +178,6 @@ page {
 
 .input.tall {
   min-height: 140rpx;
-}
-
-.back {
-  font-size: 28rpx;
-  color: var(--ink-55);
-  margin-bottom: 12rpx;
-  font-weight: 600;
 }
 
 .seg {
@@ -300,55 +295,6 @@ page {
   border-radius: 999rpx;
 }
 
-.action-grid {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-}
-
-.act {
-  /* Percentage basis: iOS WeChat ignores flex gap and stretches calc() items to full width. */
-  box-sizing: border-box;
-  flex: 0 0 48.5%;
-  width: 48.5%;
-  max-width: 48.5%;
-  margin-bottom: 20rpx;
-  background: #fff;
-  border: 1rpx solid var(--line);
-  border-radius: var(--r);
-  padding: 24rpx;
-  box-shadow: var(--shadow);
-}
-
-.act .at {
-  font-weight: 700;
-  margin-top: 12rpx;
-  font-size: 26rpx;
-  line-height: 1.35;
-}
-
-.act .ad {
-  font-size: 22rpx;
-  color: var(--ink-55);
-  margin-top: 4rpx;
-}
-
-.act .ai {
-  width: 64rpx;
-  height: 64rpx;
-  border-radius: 20rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 28rpx;
-  font-weight: 700;
-}
-
-.act.a1 .ai { background: var(--brand-soft); color: var(--brand); }
-.act.a2 .ai { background: var(--sky-soft); color: var(--sky); }
-.act.a3 .ai { background: var(--gold-soft); color: var(--gold); }
-.act.a4 .ai { background: var(--coral-soft); color: var(--coral); }
-
 .dist-bars {
   display: flex;
   align-items: flex-end;
@@ -377,24 +323,17 @@ page {
 .dist-bars .b {
   width: 100%;
   min-width: 100%;
-  min-height: 16rpx;
   align-self: stretch;
   box-sizing: border-box;
   border-radius: 12rpx 12rpx 6rpx 6rpx;
   background: var(--brand);
 }
 
-.dist-bars .col.low .b {
-  background: var(--coral);
-}
-
-.dist-bars .col.gold .b { background: var(--gold); }
 .dist-bars .col.violet .b { background: var(--grade-excellent); }
 .dist-bars .col.brand .b { background: var(--grade-good); }
 .dist-bars .col.sky .b { background: var(--grade-pass); }
 .dist-bars .col.coral .b { background: var(--grade-fail); }
 .dist-bars .col.rose .b { background: var(--grade-poor); }
-.dist-bars .col.gold .cnt { color: var(--gold); }
 .dist-bars .col.violet .cnt { color: var(--grade-excellent); }
 .dist-bars .col.brand .cnt { color: var(--grade-good); }
 .dist-bars .col.sky .cnt { color: var(--grade-pass); }
@@ -452,22 +391,19 @@ page {
   margin-bottom: 8rpx;
 }
 
-.bar-wrap .nm strong,
 .bar-wrap .nm .rank-score {
   font-weight: 700;
 }
 
-.bar-wrap .nm strong.lo,
 .bar-wrap .nm .rank-score.lo {
   color: var(--coral);
 }
 
-.bar-wrap .nm strong.gold, .bar-wrap .nm .rank-score.gold { color: var(--gold); }
-.bar-wrap .nm strong.violet, .bar-wrap .nm .rank-score.violet { color: var(--grade-excellent); }
-.bar-wrap .nm strong.brand, .bar-wrap .nm .rank-score.brand { color: var(--grade-good); }
-.bar-wrap .nm strong.sky, .bar-wrap .nm .rank-score.sky { color: var(--grade-pass); }
-.bar-wrap .nm strong.coral, .bar-wrap .nm .rank-score.coral { color: var(--grade-fail); }
-.bar-wrap .nm strong.rose, .bar-wrap .nm .rank-score.rose { color: var(--grade-poor); }
+.bar-wrap .nm .rank-score.violet { color: var(--grade-excellent); }
+.bar-wrap .nm .rank-score.brand { color: var(--grade-good); }
+.bar-wrap .nm .rank-score.sky { color: var(--grade-pass); }
+.bar-wrap .nm .rank-score.coral { color: var(--grade-fail); }
+.bar-wrap .nm .rank-score.rose { color: var(--grade-poor); }
 
 .bar {
   height: 12rpx;
@@ -486,84 +422,8 @@ page {
   background: var(--coral);
 }
 
-.bar .fill.gold { background: var(--gold); }
 .bar .fill.violet { background: var(--grade-excellent); }
 .bar .fill.brand { background: var(--grade-good); }
 .bar .fill.sky { background: var(--grade-pass); }
 .bar .fill.coral { background: var(--grade-fail); }
 .bar .fill.rose { background: var(--grade-poor); }
-
-.hl-pair {
-  text-align: right;
-  font-size: 22rpx;
-}
-
-.hl-label {
-  color: var(--ink-35);
-  margin-right: 6rpx;
-}
-
-.hl-hi {
-  color: var(--brand);
-  font-weight: 700;
-  font-size: 28rpx;
-}
-
-.hl-lo {
-  color: var(--coral);
-  font-weight: 700;
-  font-size: 28rpx;
-}
-
-.role-card {
-  display: flex;
-  align-items: center;
-  gap: 20rpx;
-  background: #fff;
-  border-radius: var(--r);
-  padding: 28rpx 24rpx;
-  margin-bottom: 20rpx;
-  box-shadow: var(--shadow);
-  border: 1rpx solid var(--line);
-  border-left-width: 10rpx;
-}
-
-.role-card.r2 { border-left-color: var(--sky); }
-.role-card.r3 { border-left-color: var(--gold); }
-
-.role-card .rt {
-  font-size: 30rpx;
-  font-weight: 700;
-}
-
-.role-card .rd {
-  font-size: 22rpx;
-  color: var(--ink-55);
-  margin-top: 4rpx;
-}
-
-.role-card .arrow {
-  margin-left: auto;
-  color: var(--ink-35);
-  font-size: 36rpx;
-}
-
-.role-ico {
-  width: 72rpx;
-  height: 72rpx;
-  border-radius: 22rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 32rpx;
-  background: var(--brand-soft);
-  color: var(--brand-deep);
-  font-weight: 700;
-}
-
-.float-badge {
-  font-size: 22rpx;
-  padding: 8rpx 16rpx;
-  border-radius: 999rpx;
-  font-weight: 700;
-}

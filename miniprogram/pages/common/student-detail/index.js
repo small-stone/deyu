@@ -12,6 +12,16 @@ function findVisibleStudent(role, id) {
   return student;
 }
 
+function timeline(logs, filter) {
+  const filtered = filter === 'add' ? logs.filter((log) => log.delta > 0)
+    : filter === 'deduct' ? logs.filter((log) => log.delta < 0) : logs;
+  return {
+    filter,
+    filterLabel: filter === 'add' ? '加分' : filter === 'deduct' ? '减分' : '',
+    logs: filtered.map(({ id, delta, reason, when, operatorName }) => ({ id, delta, reason, when, operatorName })),
+  };
+}
+
 Page({
   data: {
     student: null,
@@ -19,7 +29,6 @@ Page({
     score: '',
     grade: '',
     tone: '',
-    allLogs: [],
     logs: [],
     missing: false,
     comment: '',
@@ -46,8 +55,9 @@ Page({
   },
 
   refresh() {
+    this.allLogs = [];
     if (!app.requireRole(['teacher', 'admin'])) {
-      this.setData({ student: null, missing: false });
+      this.setData({ student: null, missing: false, logs: [], comment: '' });
       return;
     }
     const role = app.getRole();
@@ -57,7 +67,6 @@ Page({
       this.setData({
         student: null,
         missing: true,
-        allLogs: [],
         logs: [],
         className: '',
         score: '',
@@ -72,8 +81,8 @@ Page({
 
     const cls = store.getClass(student.classId);
     const grade = gradeOf(student.score);
-    const comment = store.getSemesterComment(student.id) || '';
-    const allLogs = store.getLogsForStudent(student.id);
+    const comment = student.semesterComment || '';
+    this.allLogs = store.getLogsForStudent(student.id);
     const showCommentBlock = isTeacher || !!comment;
 
     this.setData({
@@ -83,31 +92,16 @@ Page({
       score: student.score,
       grade: grade.label,
       tone: grade.tone,
-      allLogs,
+      ...timeline(this.allLogs, this.data.filter),
       comment,
       isTeacher,
       showCommentBlock,
     });
-    this.applyFilter(this.data.filter, allLogs);
   },
 
   setFilter(e) {
     const filter = e.currentTarget.dataset.filter || 'all';
-    this.applyFilter(filter, this.data.allLogs);
-  },
-
-  applyFilter(filter, allLogs) {
-    const source = allLogs || [];
-    let logs = source;
-    let filterLabel = '';
-    if (filter === 'add') {
-      logs = source.filter((item) => Number(item.delta) > 0);
-      filterLabel = '加分';
-    } else if (filter === 'deduct') {
-      logs = source.filter((item) => Number(item.delta) < 0);
-      filterLabel = '减分';
-    }
-    this.setData({ filter, logs, filterLabel });
+    if (filter !== this.data.filter) this.setData(timeline(this.allLogs, filter));
   },
 
   generateComment() {
@@ -123,7 +117,7 @@ Page({
     const student = findVisibleStudent('teacher', this.studentId);
     if (!student) return;
     const allLogs = store.getLogsForStudent(student.id);
-    const comment = store.getSemesterComment(student.id) || '';
+    const comment = student.semesterComment || '';
     const result = generateSemesterComment(student, allLogs, {
       excludeText: isRegenerate ? comment : '',
       variantIndex: isRegenerate ? undefined : 0,

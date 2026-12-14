@@ -44,10 +44,6 @@ Page({
     this.switchTab(e.detail.key);
   },
 
-  onSwitchTab(e) {
-    this.switchTab(e.detail.key);
-  },
-
   switchTab(key, isLoad) {
     if (!key || !TITLES[key]) return;
     if (!isLoad && key === this.data.tab) return;

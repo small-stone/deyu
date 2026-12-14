@@ -5,7 +5,7 @@
       <text>修改仅在本次体验中有效</text>
     </view>
     <view hidden="{{tab !== 'home'}}" wx:if="{{visited.home}}">
-      <teacher-home id="teacher-home" active="{{tab === 'home'}}" bind:switchtab="onSwitchTab" />
+      <teacher-home id="teacher-home" active="{{tab === 'home'}}" bind:switchtab="onTabChange" />
     </view>
     <view hidden="{{tab !== 'students'}}" wx:if="{{visited.students}}">
       <teacher-roster id="teacher-roster" active="{{tab === 'students'}}" />

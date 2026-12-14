@@ -18,6 +18,7 @@
 }
 
 .act {
+  /* Percentage basis: iOS WeChat ignores flex gap and stretches calc() items to full width. */
   box-sizing: border-box;
   flex: 0 0 48.5%;
   width: 48.5%;
@@ -54,6 +55,8 @@
   font-weight: 700;
 }
 
+.act.a1 .ai { background: var(--brand-soft); color: var(--brand); }
+.act.a2 .ai { background: var(--sky-soft); color: var(--sky); }
 .act.a3 .ai { background: var(--gold-soft); color: var(--gold); }
 .act.a4 .ai { background: var(--coral-soft); color: var(--coral); }
 

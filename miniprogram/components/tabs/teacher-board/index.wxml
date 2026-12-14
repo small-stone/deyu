@@ -1,4 +1,5 @@
-<view class="panel">
+<view class="card empty" wx:if="{{missing}}">未找到该班级</view>
+<view class="panel" wx:else>
   <view class="nav-row">
     <view>
       <view class="nav-title">本班看板</view>
@@ -32,6 +33,6 @@
         <view class="bar"><view class="fill {{item.tone}}" style="width: {{item.width}}%"></view></view>
       </view>
     </view>
-    <view wx:if="{{!list.length}}" class="empty">暂无学生排名</view>
+    <view wx:if="{{!list.length}}" class="empty">{{previewClassId ? '本班暂无学生' : '暂无学生排名'}}</view>
   </view>
 </view>

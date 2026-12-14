@@ -36,10 +36,10 @@
         </button>
         <view wx:if="{{expandedIndex === item.index}}" class="student-records">
           <view wx:if="{{!expandedRecords.length}}" class="secondary">原表暂无记分</view>
-          <view wx:for="{{expandedRecords}}" wx:key="sourceKey" wx:for-item="record" class="preview-record">
+          <view wx:for="{{expandedRecords}}" wx:key="key" wx:for-item="record" class="preview-record">
             <view class="record-detail">
               <view>{{record.reason}}</view>
-              <view class="secondary" wx:if="{{record.dateAt !== null}}">{{record.dateText}}</view>
+              <view class="secondary" wx:if="{{record.dateText}}">{{record.dateText}}</view>
             </view>
             <text class="record-score {{record.delta < 0 ? 'negative' : ''}}">{{record.delta > 0 ? '+' : ''}}{{record.delta}}</text>
           </view>

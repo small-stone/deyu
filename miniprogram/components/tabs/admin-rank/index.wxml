@@ -34,12 +34,12 @@
     </view>
 
     <view class="section-h" wx:if="{{dim === 'class'}}">
-      <view class="section-title">{{listTitle}}</view>
+      <view class="section-title">班级均分排行</view>
       <text class="more">从高到低</text>
     </view>
 
     <view class="card" wx:if="{{list.length}}">
-      <view class="rank-row" wx:for="{{list}}" wx:key="id" data-id="{{item.id}}" data-kind="{{item.kind}}" bindtap="openRow">
+      <view class="rank-row" wx:for="{{list}}" wx:key="id" data-id="{{item.id}}" bindtap="openRow">
         <view class="medal {{item.rank === 1 ? 'm1' : (item.rank === 2 ? 'm2' : (item.rank === 3 ? 'm3' : ''))}}">{{item.rank}}</view>
         <view class="bar-wrap">
           <view class="nm"><text>{{item.name}}</text><text class="rank-score {{item.tone || (item.low ? 'lo' : '')}}">{{item.score}}</text></view>

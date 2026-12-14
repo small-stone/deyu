@@ -12,11 +12,12 @@ Component({
   pageLifetimes: { show() { if (this.data.active) this.refresh(); } },
   methods: {
     refresh() {
-      const state = store.getState();
+      const { school, classes } = store.getState();
+      const { avg, classCount, studentCount, high, low, todayChanges, lowAttention } = school;
       this.setData({
-        school: state.school,
-        lowAttention: state.school.lowAttention,
-        classes: state.classes.slice(0, 5),
+        school: { avg, classCount, studentCount, high, low, todayChanges },
+        lowAttention,
+        classes: classes.slice(0, 5),
       });
     },
     openStudent(e) {

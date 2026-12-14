@@ -40,11 +40,13 @@ Component({
     async awardBonus(e) {
       if (this.data.pendingBonus) return;
       const app = getApp();
+      const classId = store.getCurrentTeacherClass()?.id;
       const { kind } = e.currentTarget.dataset;
       this.setData({ pendingBonus: kind });
       try {
         const updated = await app.refreshBusiness();
-        if (this.unloaded || !this.data.active || app.getRole() !== 'teacher') return;
+        if (this.unloaded || !this.data.active || app.getRole() !== 'teacher'
+          || classId !== store.getCurrentTeacherClass()?.id) return;
         if (updated) this.refresh();
         const plan = store.previewMonthlyBonus(kind);
         if (!plan.ok) {

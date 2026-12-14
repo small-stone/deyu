@@ -1,9 +1,7 @@
 const app = getApp();
 const store = require('../../../data/store');
-const { readXlsx } = require('../../../utils/read-xlsx');
+const { readXlsx, MAX_FILE_BYTES } = require('../../../utils/read-xlsx');
 const { isDailyRecordSheet, parseMoralScoreWorkbook } = require('../../../utils/moral-score-import');
-
-const MAX_FILE_BYTES = 8 * 1024 * 1024;
 
 Page({
   data: {
@@ -140,7 +138,9 @@ Page({
     }
     this.setData({
       expandedIndex: index,
-      expandedRecords: student.records,
+      expandedRecords: student.records.map(({ reason, dateText, dateAt, delta }, key) => ({
+        key, reason, dateText: dateAt == null ? '' : dateText, delta,
+      })),
     });
   },
 

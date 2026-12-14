@@ -1,7 +1,7 @@
 <view class="shell" wx:if="{{authorized}}">
   <view class="body">
     <view hidden="{{tab !== 'overview'}}" wx:if="{{visited.overview}}">
-      <admin-overview id="admin-overview" active="{{tab === 'overview'}}" bind:switchtab="onSwitchTab" />
+      <admin-overview id="admin-overview" active="{{tab === 'overview'}}" bind:switchtab="onTabChange" />
     </view>
     <view hidden="{{tab !== 'rank'}}" wx:if="{{visited.rank}}">
       <admin-rank id="admin-rank" active="{{tab === 'rank'}}" />

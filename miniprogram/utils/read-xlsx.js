@@ -63,4 +63,4 @@ function readXlsx(buffer, skipSheet) {
   return workbook;
 }
 
-module.exports = { readXlsx };
+module.exports = { readXlsx, MAX_FILE_BYTES };

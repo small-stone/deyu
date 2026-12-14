@@ -52,23 +52,28 @@ App({
     } catch (_) {
       // Storage may be unavailable. The local demo still works.
     }
-    this.resetToDemo();
+    this.resetSession({ demo: true });
   },
 
   isDemo() {
     return this.globalData.demo;
   },
 
-  resetToDemo() {
+  resetSession({ demo = false, identity = null } = {}) {
     this.session += 1;
     this.loginPending = false;
     this.identityRequest = null;
     this.businessRefresh = null;
     this.businessWriting = false;
-    this.globalData.identity = null;
+    this.globalData.identity = identity;
     this.globalData.currentRole = null;
-    this.globalData.demo = true;
-    store.replaceBusiness(createDemoBusiness());
+    this.globalData.demo = demo;
+    store.replaceBusiness(demo ? createDemoBusiness() : null);
+  },
+
+  expireRole() {
+    this.resetSession();
+    this.openRoot(welcomeUrl);
   },
 
   startLogin() {
@@ -101,7 +106,7 @@ App({
         wx.showToast({ title: '本机存储异常，下次可能自动登录', icon: 'none' });
       }
     }
-    this.resetToDemo();
+    this.resetSession({ demo: true });
     this.openRoot(roleHomes.teacher);
   },
 
@@ -110,16 +115,12 @@ App({
     const session = this.session;
     const identity = await requestIdentity(action, payload);
     if (session !== this.session) throw new Error('登录已取消');
-    this.globalData.identity = identity;
     const role = this.globalData.currentRole;
     if (role && (identity.role !== role || !identity.roles.includes(role))) {
-      this.globalData.currentRole = null;
-      this.businessRefresh = null;
-      store.replaceBusiness(null);
+      this.resetSession({ identity });
       if (action !== 'setRole') this.openRoot(welcomeUrl);
-    } else if (role === 'teacher') {
-      const cls = store.getCurrentTeacherClass();
-      if (cls) cls.teacherName = identity.username;
+    } else {
+      this.globalData.identity = identity;
     }
     return identity;
   },
@@ -197,30 +198,29 @@ App({
     return true;
   },
 
-  refreshBusiness() {
-    if (this.isDemo()) return Promise.resolve(false);
-    const role = this.getRole();
-    if (!role || this.businessWriting || Date.now() - this.businessLoadedAt < 1000) return Promise.resolve(false);
+  refreshBusiness({ afterConflict = false } = {}) {
+    const role = this.globalData.currentRole;
+    if (!role || (!afterConflict && (this.businessWriting || Date.now() - this.businessLoadedAt < 1000))) {
+      return Promise.resolve(false);
+    }
     if (this.businessRefresh?.role === role) return this.businessRefresh.promise;
 
     const refresh = { role };
     refresh.promise = requestBusiness('loadBusiness', role).then((response) => {
       if (this.businessRefresh !== refresh || this.getRole() !== role) return false;
       const business = unpackBusiness(response, role);
+      const previousClassId = store.getCurrentTeacherClass()?.id;
       store.replaceBusiness(business);
       this.businessLoadedAt = Date.now();
-      if (role === 'teacher' && !business.currentClassId) {
-        const pages = getCurrentPages();
-        if (pages[pages.length - 1]?.route !== 'pages/teacher/setup-class/index') {
-          this.openRoot('/pages/teacher/setup-class/index');
-        }
+      if (role === 'teacher' && previousClassId !== store.getCurrentTeacherClass()?.id) {
+        // Discard forms opened for a class the teacher no longer manages.
+        this.openRoot(teacherEntry());
+        return false;
       }
       return true;
     }).catch((error) => {
       if (this.businessRefresh === refresh && this.getRole() === role && error.code === 'ROLE_FORBIDDEN') {
-        this.globalData.currentRole = null;
-        store.replaceBusiness(null);
-        this.openRoot(welcomeUrl);
+        this.expireRole();
       }
       return false;
     }).finally(() => {
@@ -285,20 +285,8 @@ App({
       return result;
     } catch (error) {
       if (session !== this.session) return expired;
-      if (error.code === 'ROLE_FORBIDDEN') {
-        this.globalData.currentRole = null;
-        store.replaceBusiness(null);
-        this.openRoot(welcomeUrl);
-      } else if (error.code === 'BUSINESS_CONFLICT') {
-        try {
-          const business = unpackBusiness(await requestBusiness('loadBusiness', role), role);
-          if (session !== this.session) return expired;
-          store.replaceBusiness(business);
-          if (role === 'teacher' && !business.currentClassId) this.openRoot('/pages/teacher/setup-class/index');
-        } catch (_) {
-          // Keep the last visible copy if the latest version cannot be loaded.
-        }
-      }
+      if (error.code === 'ROLE_FORBIDDEN') this.expireRole();
+      if (error.code === 'BUSINESS_CONFLICT') await this.refreshBusiness({ afterConflict: true });
       return { ok: false, message: error.message || '保存失败，请重试' };
     } finally {
       if (session === this.session) this.businessWriting = false;

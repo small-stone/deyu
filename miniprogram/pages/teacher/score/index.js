@@ -8,26 +8,11 @@ function goBack() {
   });
 }
 
-// Show at most one decimal, and keep whole numbers free of a trailing .0.
-function formatPoints(points) {
-  const n = Math.round(Number(points) * 10) / 10;
-  if (!Number.isFinite(n)) return '';
-  return Number.isInteger(n) ? String(n) : n.toFixed(1);
-}
-
 function presetsFor(mode) {
-  const lists = store.getState().scorePresets || { add: [], deduct: [] };
-  const list = mode === 'deduct' ? lists.deduct : lists.add;
   const sign = mode === 'deduct' ? '-' : '+';
-  return list.map((item) => {
-    const pointText = formatPoints(item.points);
-    return {
-      name: item.name,
-      points: item.points,
-      pointText,
-      label: `${item.name} ${sign}${pointText}`,
-    };
-  });
+  return store.getScorePresets(mode).map(({ name, points }) => ({
+    name, points, label: `${name} ${sign}${points}`,
+  }));
 }
 
 Page({
@@ -47,18 +32,25 @@ Page({
 
   onLoad(query) {
     if (!app.requireRole('teacher')) return;
+    this.studentId = query.id;
+    this.setData({ authorized: true, presets: presetsFor('add') });
+  },
+
+  onShow() {
+    if (this.data.authorized) this.refreshStudent();
+  },
+
+  refreshStudent() {
     const cls = store.getCurrentTeacherClass();
-    const students = cls ? store.getStudentsByClass(cls.id) : [];
-    const student = (query.id ? students.find((person) => person.id === query.id) : students[0]) || null;
+    const student = this.studentId && store.getStudent(this.studentId);
+    if (!student || !cls || student.classId !== cls.id) {
+      this.setData({ student: null });
+      return;
+    }
     this.setData({
-      authorized: true,
-      student: student ? { id: student.id, name: student.name, score: student.score } : null,
-      className: (cls && cls.name) || '',
-      tone: student ? gradeOf(student.score).tone : '',
-      presets: presetsFor('add'),
-      amount: '',
-      reason: '',
-      activeTag: '',
+      student: { id: student.id, name: student.name, score: student.score },
+      className: cls.name,
+      tone: gradeOf(student.score).tone,
     });
   },
 
@@ -85,11 +77,9 @@ Page({
     raw = raw.replace(/[^\d.]/g, '');
     const firstDot = raw.indexOf('.');
     if (firstDot !== -1) {
-      const intPart = raw.slice(0, firstDot).replace(/\./g, '');
+      const intPart = raw.slice(0, firstDot);
       const fracPart = raw.slice(firstDot + 1).replace(/\./g, '').slice(0, 1);
       raw = `${intPart}.${fracPart}`;
-    } else {
-      raw = raw.replace(/\./g, '');
     }
     this.setData({ amount: raw });
     return raw;
@@ -106,7 +96,7 @@ Page({
     this.setData({
       activeTag: name,
       reason: name,
-      amount: formatPoints(points),
+      amount: String(points),
     });
   },
 
@@ -134,6 +124,7 @@ Page({
     if (this.unloaded) return;
     if (!res.ok) {
       this.setData({ submitting: false });
+      this.refreshStudent();
       wx.showToast({ title: res.message || '提交失败', icon: 'none' });
       return;
     }

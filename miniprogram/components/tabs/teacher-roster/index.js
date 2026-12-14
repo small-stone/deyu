@@ -9,15 +9,19 @@ Component({
   properties: { active: { type: Boolean, value: false } },
   data: { keyword: '', students: [] },
   observers: { active(v) { if (v) this.refresh(); } },
-  lifetimes: { attached() { if (this.data.active) this.refresh(); } },
+  lifetimes: {
+    attached() { if (this.data.active) this.refresh(); },
+    detached() { clearTimeout(this._searchTimer); },
+  },
   pageLifetimes: { show() { if (this.data.active) this.refresh(); } },
   methods: {
     refresh() {
       const cls = store.getCurrentTeacherClass();
       if (!cls) return;
-      let list = store.getStudentsByClass(cls.id).slice().sort((a, b) => b.score - a.score);
+      let list = store.getStudentsByClass(cls.id);
       const kw = (this.data.keyword || '').trim();
       if (kw) list = list.filter((student) => student.name.includes(kw));
+      list.sort((a, b) => b.score - a.score);
       this.setData({
         students: list.map(({ id, name, score }) => ({ id, name, score, tone: gradeOf(score).tone })),
       });

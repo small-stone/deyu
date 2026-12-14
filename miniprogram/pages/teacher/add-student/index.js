@@ -5,6 +5,11 @@ Page({
 
   onLoad() {
     if (!app.requireRole('teacher')) return;
+    this.classId = app.store.getCurrentTeacherClass()?.id;
+    if (!this.classId) {
+      app.openRoot('/pages/teacher/setup-class/index');
+      return;
+    }
     this.setData({ authorized: true });
   },
 
@@ -18,7 +23,11 @@ Page({
 
   async submit() {
     const { authorized, name, submitting } = this.data;
-    if (!authorized || submitting) return;
+    if (!authorized || submitting || this.unloaded) return;
+    if (this.classId !== app.store.getCurrentTeacherClass()?.id) {
+      wx.showToast({ title: '班级已变更，请重新添加', icon: 'none' });
+      return;
+    }
     this.setData({ submitting: true });
     const result = await app.writeBusiness('addStudent', name);
     if (this.unloaded) return;

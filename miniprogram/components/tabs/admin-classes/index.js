@@ -11,7 +11,7 @@ Component({
   lifetimes: { attached() { if (this.data.active) this.refresh(); } },
   pageLifetimes: { show() { if (this.data.active) this.refresh(); } },
   methods: {
-    refresh() { this.setData({ classes: store.getState().classes }); },
+    refresh() { this.setData({ classes: store.getClassSummaries() }); },
     openClass(e) {
       const id = e.currentTarget.dataset.id;
       if (!id) return;

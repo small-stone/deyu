@@ -31,7 +31,6 @@
 
 .avatar.brand { background: #E7F3EE; color: #4E947C; }
 .avatar.coral { background: #F8F1E6; color: #D0A56A; }
-.avatar.gold { background: #FBF3DC; color: #D4A017; }
 .avatar.violet { background: #F1F5E6; color: #7C9A48; }
 .avatar.sky { background: #E7F2F4; color: #6E98A0; }
 .avatar.rose { background: #F6EBE8; color: #C17C74; }
@@ -60,8 +59,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.score.lo { color: #E07A5F; }
-.score.gold { color: #D4A017; }
 .score.violet { color: #7C9A48; }
 .score.brand { color: #4E947C; }
 .score.sky { color: #6E98A0; }
