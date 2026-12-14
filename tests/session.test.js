@@ -26,12 +26,12 @@ function launch(storage = new Map()) {
   global.Page = (options) => { page = { ...options, setData }; };
   global.Component = ({ data, methods }) => { profile = { data, ...methods, setData }; };
   function open({ url }) {
-    const route = url.slice(1);
+    const [route, query] = url.slice(1).split('?');
     assert.ok(pages.includes(route));
     delete require.cache[require.resolve(`../miniprogram/${route}`)];
     require(`../miniprogram/${route}`);
     const current = page;
-    current.onLoad({});
+    current.onLoad?.(Object.fromEntries(new URLSearchParams(query)));
     if (page === current) current.onShow?.();
   }
   global.wx = {
@@ -141,6 +141,47 @@ test('登录后月度奖励整班保存一次，失败不改分，重试成功�
   const { students, logs } = app.store.snapshotBusiness();
   assert.deepEqual(students.map(student => student.score), [62, 62]);
   assert.deepEqual(logs.map(log => log.operatorName), [teacher.username, teacher.username]);
+});
+
+test('新账号保存昵称后直接进入建班，建班成功后进入空花名册', async () => {
+  const session = launch();
+  const { app, replies, calls } = session;
+  replies.login = { ...teacher, username: '' };
+  replies.setUsername = teacher;
+  replies.loadBusiness.business = { currentClassId: null, classes: [], students: [], logs: [] };
+  replies.createClass = { ok: true, class: { ...cls, revision: 0 } };
+  session.profile.login();
+  await settle();
+  assert.equal(session.page.data.status, 'username');
+  await app.saveUsername(teacher.username);
+  session.page.onUsernameSaved();
+  await settle();
+  assert.ok(session.page.data.authorized && !session.page.data.demo);
+  assert.equal(app.getRole(), 'teacher');
+  assert.equal(app.store.getCurrentTeacherClass(), null);
+  session.page.onInput({ detail: { value: cls.name } });
+  await session.page.submit();
+  assert.equal(session.page.data.tab, 'students');
+  assert.equal(app.store.getCurrentTeacherClass().id, cls.id);
+  assert.equal(app.store.getState().students.length, 0);
+  assert.deepEqual(calls, ['login', 'setUsername', 'loadBusiness', 'createClass']);
+});
+
+test('未登录直接进入建班页可选择体验或登录，不会自动建班或获取真实数据', async () => {
+  const session = launch();
+  const setup = '/pages/teacher/setup-class/index';
+  wx.reLaunch({ url: setup });
+  assert.ok(session.page.data.demo && !session.page.data.authorized);
+  await session.page.submit();
+  session.page.openHome();
+  assert.equal(session.page.data.tab, 'home');
+  assert.deepEqual(session.calls, []);
+  wx.reLaunch({ url: setup });
+  session.replies.login = { ...teacher, username: '' };
+  session.page.login();
+  await settle();
+  assert.equal(session.page.data.status, 'username');
+  assert.deepEqual(session.calls, ['login']);
 });
 
 test('没有获授权的身份时可返回体验，不记住登录', async () => {

@@ -3,22 +3,31 @@ const app = getApp();
 Page({
   data: {
     authorized: false,
+    demo: false,
     className: '',
     submitting: false,
   },
 
   onShow() {
+    if (app.isDemo()) {
+      this.setData({ authorized: false, demo: true });
+      return;
+    }
     const authorized = app.requireRole('teacher');
-    if (authorized && app.isDemo()) {
-      this.setData({ authorized: false });
+    if (authorized && app.store.getCurrentTeacherClass()) {
       app.openRoot('/pages/teacher/main/index');
       return;
     }
-    this.setData({ authorized });
-    if (!authorized) return;
-    app.refreshBusiness().then((updated) => {
-      if (updated && !this.unloaded && app.store.getCurrentTeacherClass()) app.openRoot('/pages/teacher/main/index');
-    });
+    this.setData({ authorized, demo: false });
+    if (authorized) app.refreshBusiness();
+  },
+
+  login() {
+    app.startLogin();
+  },
+
+  openHome() {
+    app.openRoot('/pages/teacher/main/index');
   },
 
   onUnload() {
@@ -38,7 +47,7 @@ Page({
   },
 
   async submit() {
-    if (!this.data.authorized || this.data.submitting) return;
+    if (!this.data.authorized || this.data.submitting || app.isDemo()) return;
     const name = (this.data.className || '').trim();
     if (!name) {
       wx.showToast({ title: '请填写班级编号', icon: 'none' });

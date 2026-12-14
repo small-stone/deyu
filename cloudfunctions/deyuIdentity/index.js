@@ -52,13 +52,14 @@ async function getAccount(accounts, identity) {
   return data[0];
 }
 
-async function getOrCreateAccount(accounts, identity) {
+async function loginAccount(accounts, identity) {
   const account = await getAccount(accounts, identity);
+  // Only a new account receives the default grant. Never restore a revoked role on login.
   if (account) return account;
 
   const profile = Object.assign({}, identity, {
-    roles: [],
-    activeRole: null,
+    roles: ['teacher'],
+    activeRole: 'teacher',
     username: '',
     createdAt: db.serverDate(),
   });
@@ -97,9 +98,10 @@ exports.main = async (event, context) => {
 
   try {
     const accounts = db.collection(COLLECTION);
-    const account = await getOrCreateAccount(accounts, identity);
+    if (action === 'login') return publicIdentity(await loginAccount(accounts, identity));
+    const account = await getAccount(accounts, identity);
+    if (!account) return { ok: false, code: 'ROLE_FORBIDDEN', message: '请先使用微信登录' };
     if (businessAction) return await handleBusiness({ db, identity, account, allowedRoles }, event);
-    if (action === 'login') return publicIdentity(account);
     if (action === 'setUsername') {
       await accounts.where(identity).update({ data: { username, updatedAt: db.serverDate() } });
       const saved = await getAccount(accounts, identity);

@@ -1,4 +1,13 @@
-<view class="page no-tab" wx:if="{{authorized}}">
+<view class="page no-tab" wx:if="{{demo}}">
+  <view class="card hero">
+    <view class="emoji">🏫</view>
+    <view class="t">创建自己的班级</view>
+    <view class="d">新账号微信登录并填写昵称后，即可创建班级。体验班的学生和记分记录不会上传。</view>
+  </view>
+  <button class="btn btn-primary entry" bindtap="login">微信登录</button>
+  <button class="btn btn-ghost entry" bindtap="openHome">进入体验班</button>
+</view>
+<view class="page no-tab" wx:elif="{{authorized}}">
   <view class="nav-row">
     <view>
       <view class="nav-title">创建班级</view>
@@ -22,4 +31,8 @@
     <button class="btn btn-ghost" disabled="{{submitting}}" bindtap="switchRole">切换身份</button>
     <button class="btn btn-ghost" disabled="{{submitting}}" bindtap="logout">退出登录</button>
   </view>
+</view>
+<view class="page no-tab" wx:else>
+  <view class="card hero">正在核对班主任身份…</view>
+  <button class="btn btn-ghost entry" bindtap="openHome">返回首页</button>
 </view>

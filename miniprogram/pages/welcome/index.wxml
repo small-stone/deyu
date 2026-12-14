@@ -16,7 +16,7 @@
   </view>
 
   <view wx:elif="{{status === 'username'}}" class="welcome-username">
-    <view class="username-purpose">昵称用于学校核对账号和开通身份</view>
+    <view class="username-purpose">昵称会显示在班级信息和记分记录中</view>
     <username-editor
       login="{{true}}"
       username="{{username}}"

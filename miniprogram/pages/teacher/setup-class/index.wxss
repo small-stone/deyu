@@ -3,6 +3,17 @@
   margin-bottom: 36rpx;
 }
 
+.page .entry {
+  width: 100%;
+  max-width: none;
+  margin-top: 20rpx;
+  box-sizing: border-box;
+}
+
+.entry::after {
+  border: 0;
+}
+
 .emoji {
   font-size: 48rpx;
 }

@@ -26,7 +26,15 @@ Without a saved sign-in preference, the mini program SHALL open a clearly labele
 - **THEN** the system clears the local sign-in preference and in-memory account data and opens a fresh demo class
 
 ### Requirement: Role entry welcome screen
-The system SHALL identify the account through WeChat when the user chooses 微信登录 or has previously signed in on this device without signing out. The only entry options SHALL be teacher and admin. Each role SHALL require explicit authorization for the current WeChat account.
+The system SHALL identify the account through WeChat when the user chooses 微信登录 or has previously signed in on this device without signing out. The server SHALL grant and select only the teacher role when it creates a new account at login. The admin role SHALL require separate authorization. Logging in again SHALL preserve existing grants and revocations.
+
+#### Scenario: First sign-in with a new account
+- **WHEN** a new WeChat user saves a nickname
+- **THEN** the teacher portal opens directly at class creation without a role selection step
+
+#### Scenario: Open class creation before login
+- **WHEN** a visitor opens class creation in demo mode
+- **THEN** the page offers 微信登录 and 进入体验班 without creating a class or requesting cloud data
 
 #### Scenario: Select a role for the first time
 - **WHEN** a recognized account with a saved nickname has no saved role
